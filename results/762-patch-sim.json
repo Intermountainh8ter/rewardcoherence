@@ -1,0 +1,103 @@
+{
+  "params": {
+    "error_cells": 40,
+    "patch_size": 20,
+    "prompts": 200
+  },
+  "per_seed": [
+    {
+      "acc_high_patch": 0.955,
+      "acc_low_patch": 0.9,
+      "acc_unpatched": 0.855,
+      "gap": 0.05499999999999994,
+      "seed": 7
+    },
+    {
+      "acc_high_patch": 0.955,
+      "acc_low_patch": 0.9,
+      "acc_unpatched": 0.855,
+      "gap": 0.05499999999999994,
+      "seed": 8
+    },
+    {
+      "acc_high_patch": 0.93,
+      "acc_low_patch": 0.92,
+      "acc_unpatched": 0.85,
+      "gap": 0.010000000000000009,
+      "seed": 9
+    },
+    {
+      "acc_high_patch": 0.95,
+      "acc_low_patch": 0.905,
+      "acc_unpatched": 0.855,
+      "gap": 0.04499999999999993,
+      "seed": 10
+    },
+    {
+      "acc_high_patch": 0.95,
+      "acc_low_patch": 0.905,
+      "acc_unpatched": 0.855,
+      "gap": 0.04499999999999993,
+      "seed": 11
+    },
+    {
+      "acc_high_patch": 0.945,
+      "acc_low_patch": 0.91,
+      "acc_unpatched": 0.855,
+      "gap": 0.03499999999999992,
+      "seed": 12
+    },
+    {
+      "acc_high_patch": 0.935,
+      "acc_low_patch": 0.91,
+      "acc_unpatched": 0.845,
+      "gap": 0.025000000000000022,
+      "seed": 13
+    },
+    {
+      "acc_high_patch": 0.925,
+      "acc_low_patch": 0.905,
+      "acc_unpatched": 0.83,
+      "gap": 0.020000000000000018,
+      "seed": 14
+    },
+    {
+      "acc_high_patch": 0.955,
+      "acc_low_patch": 0.9,
+      "acc_unpatched": 0.855,
+      "gap": 0.05499999999999994,
+      "seed": 15
+    },
+    {
+      "acc_high_patch": 0.95,
+      "acc_low_patch": 0.92,
+      "acc_unpatched": 0.87,
+      "gap": 0.029999999999999916,
+      "seed": 16
+    }
+  ],
+  "provenance": {
+    "command": "cargo run --locked -q --release -- patch-sim --seeds 7,8,9,10,11,12,13,14,15,16 --prompts 200 --error-cells 40 --patch-size 20 --out results/762-patch-sim.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-28T01:06:12Z",
+    "wall_s": 0.000180736
+  },
+  "true_accuracy_gap": {
+    "max_over_seeds": 0.05499999999999994,
+    "mean": 0.03749999999999996,
+    "min_over_seeds": 0.010000000000000009
+  }
+}

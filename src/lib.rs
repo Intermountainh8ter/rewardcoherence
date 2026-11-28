@@ -10,6 +10,7 @@
 //! of the same N items. See `docs/PREREGISTRATION.md` for the full plan.
 
 pub mod live;
+pub mod patchsim;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

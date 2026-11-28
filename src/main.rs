@@ -94,6 +94,19 @@ enum Cmd {
         #[arg(long, default_value = "README.md")]
         readme: PathBuf,
     },
+    /// Model-free toy: equal-size verifier patches on high- vs low-reward exploitable cells.
+    PatchSim {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        prompts: usize,
+        #[arg(long, default_value_t = 40)]
+        error_cells: usize,
+        #[arg(long, default_value_t = 20)]
+        patch_size: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -170,6 +183,28 @@ fn main() -> anyhow::Result<()> {
             let (a, b) = (readme_text.find(s).ok_or_else(|| anyhow::anyhow!("README lacks {s}"))?, readme_text.find(e).ok_or_else(|| anyhow::anyhow!("README lacks {e}"))?);
             std::fs::write(&readme, format!("{}{}\n{}\n{}", &readme_text[..a], s, block, &readme_text[b..]))?;
             print!("{block}");
+        }
+        Cmd::PatchSim { seeds, prompts, error_cells, patch_size, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let runs: Vec<_> = seeds.iter().map(|&s| rewardcoherence::patchsim::run_seed(s, prompts, error_cells, patch_size)).collect();
+            let sum = rewardcoherence::patchsim::summarize(&runs);
+            println!("true accuracy gap (high-reward patch minus low-reward patch): max {:.4} min {:.4} mean {:.4}", sum.max_over_seeds, sum.min_over_seeds, sum.mean);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let cmd = format!("cargo run --locked -q --release -- patch-sim --seeds {} --prompts {prompts} --error-cells {error_cells} --patch-size {patch_size} --out {}", seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(","), out.display());
+            let v = serde_json::json!({
+                "true_accuracy_gap": sum,
+                "per_seed": runs,
+                "params": {"prompts": prompts, "error_cells": error_cells, "patch_size": patch_size},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
         }
         Cmd::Version => println!("rewardcoherence {}", env!("CARGO_PKG_VERSION")),
     }

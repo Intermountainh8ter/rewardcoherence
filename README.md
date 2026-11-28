@@ -105,3 +105,7 @@ See `docs/PREREGISTRATION.md`.
 ## License
 
 MIT. See `LICENSE`.
+
+## patch-sim (model-free toy)
+
+`rewardcoherence patch-sim` compares two verifier patches that close the same number of exploitable cells (the 20 highest-reward versus the 20 lowest-reward of 40, over 200 prompts). In `results/762-patch-sim.json` the true accuracy gap (high-reward patch minus low-reward patch) over seeds 7 to 16 has a maximum of 0.0550, a minimum of 0.0100 and a mean of 0.0375 (fractions of prompts answered correctly). Toy numbers only; they say nothing about any real reward model.
