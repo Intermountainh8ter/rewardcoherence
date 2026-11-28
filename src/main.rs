@@ -153,6 +153,19 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: share of zero-variance rollout groups under a ladder of binary-grader strictness.
+    DegenSim {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 500)]
+        groups: usize,
+        #[arg(long, default_value_t = 8)]
+        group_size: usize,
+        #[arg(long, value_delimiter = ',')]
+        thresholds: Vec<f64>,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -352,6 +365,42 @@ fn main() -> anyhow::Result<()> {
                 "cycles": cycles,
                 "points": points,
                 "params": {"items": items, "noise": noise},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::DegenSim { seeds, groups, group_size, thresholds, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let points = rewardcoherence::degensim::sweep(&seeds, groups, group_size, &thresholds);
+            let monotone = rewardcoherence::degensim::is_monotone_fall(&points);
+            let mut strictness = serde_json::Map::new();
+            for p in &points {
+                let key = format!("degenerate_group_share_t{:03}", (p.threshold * 100.0).round() as i64);
+                strictness.insert(key, serde_json::json!(p.mean_degenerate_group_share));
+                println!("degen-sim: threshold {:.2} degenerate group share {:.4}", p.threshold, p.mean_degenerate_group_share);
+            }
+            if let Some(strict) = points.iter().max_by(|a, b| a.threshold.total_cmp(&b.threshold)) {
+                strictness.insert("degenerate_group_share_strict".into(), serde_json::json!(strict.mean_degenerate_group_share));
+            }
+            if let Some(lenient) = points.iter().min_by(|a, b| a.threshold.total_cmp(&b.threshold)) {
+                strictness.insert("degenerate_group_share_lenient".into(), serde_json::json!(lenient.mean_degenerate_group_share));
+            }
+            strictness.insert("monotone".into(), serde_json::json!(monotone));
+            println!("degen-sim: monotone {monotone}");
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let join = |v: Vec<String>| v.join(",");
+            let cmd = format!("cargo run --locked -q --release -- degen-sim --seeds {} --groups {groups} --group-size {group_size} --thresholds {} --out {}", join(seeds.iter().map(|s| s.to_string()).collect()), join(thresholds.iter().map(|r| format!("{r:?}")).collect()), out.display());
+            let v = serde_json::json!({
+                "strictness": strictness,
+                "points": points,
+                "params": {"groups": groups, "group_size": group_size, "thresholds": thresholds},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

@@ -11,6 +11,7 @@
 
 pub mod asymsim;
 pub mod cyclesim;
+pub mod degensim;
 pub mod fprsweep;
 pub mod live;
 pub mod patchsim;

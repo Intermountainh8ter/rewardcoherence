@@ -1,0 +1,124 @@
+{
+  "params": {
+    "group_size": 8,
+    "groups": 500,
+    "thresholds": [
+      0.9,
+      0.8,
+      0.7,
+      0.6,
+      0.5
+    ]
+  },
+  "points": [
+    {
+      "mean_degenerate_group_share": 0.4338,
+      "per_seed": [
+        0.424,
+        0.402,
+        0.448,
+        0.472,
+        0.432,
+        0.44,
+        0.398,
+        0.412,
+        0.482,
+        0.428
+      ],
+      "threshold": 0.9
+    },
+    {
+      "mean_degenerate_group_share": 0.16839999999999997,
+      "per_seed": [
+        0.172,
+        0.164,
+        0.188,
+        0.17,
+        0.156,
+        0.198,
+        0.146,
+        0.15,
+        0.178,
+        0.162
+      ],
+      "threshold": 0.8
+    },
+    {
+      "mean_degenerate_group_share": 0.058800000000000005,
+      "per_seed": [
+        0.054,
+        0.058,
+        0.068,
+        0.066,
+        0.07,
+        0.052,
+        0.05,
+        0.044,
+        0.064,
+        0.062
+      ],
+      "threshold": 0.7
+    },
+    {
+      "mean_degenerate_group_share": 0.019200000000000002,
+      "per_seed": [
+        0.012,
+        0.028,
+        0.016,
+        0.024,
+        0.022,
+        0.006,
+        0.02,
+        0.014,
+        0.024,
+        0.026
+      ],
+      "threshold": 0.6
+    },
+    {
+      "mean_degenerate_group_share": 0.007200000000000001,
+      "per_seed": [
+        0.006,
+        0.006,
+        0.006,
+        0.008,
+        0.012,
+        0.002,
+        0.01,
+        0.01,
+        0.002,
+        0.01
+      ],
+      "threshold": 0.5
+    }
+  ],
+  "provenance": {
+    "command": "cargo run --locked -q --release -- degen-sim --seeds 7,8,9,10,11,12,13,14,15,16 --groups 500 --group-size 8 --thresholds 0.9,0.8,0.7,0.6,0.5 --out results/811-degen-sim.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-28T04:24:13Z",
+    "wall_s": 0.000843588
+  },
+  "strictness": {
+    "degenerate_group_share_lenient": 0.007200000000000001,
+    "degenerate_group_share_strict": 0.4338,
+    "degenerate_group_share_t050": 0.007200000000000001,
+    "degenerate_group_share_t060": 0.019200000000000002,
+    "degenerate_group_share_t070": 0.058800000000000005,
+    "degenerate_group_share_t080": 0.16839999999999997,
+    "degenerate_group_share_t090": 0.4338,
+    "monotone": true
+  }
+}

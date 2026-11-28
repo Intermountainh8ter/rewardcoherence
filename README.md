@@ -125,3 +125,7 @@ MIT. See `LICENSE`.
 ## cycle-sim (iteration 792)
 
 `rewardcoherence cycle-sim` draws 40 items per seed with a known transitive order, compares every pair once with an independent flip probability p, and reports the mean fraction of item triplets that form a preference cycle over seeds 7 to 16. The pre-registered range of 0.08 to 0.10 at p of 0.10 held: the fraction was 0.0905 (closed form p(1-p) = 0.09), and it rose monotonically across the swept p (0.0000 at 0.0, 0.0498 at 0.05, 0.1572 at 0.2, 0.2068 at 0.3). Source: `results/792-cycle-sim.json`.
+
+## degen-sim (iteration 811)
+
+`rewardcoherence degen-sim` draws 500 groups per seed of 8 rollouts with latent quality uniform on 0 to 1, grades each with a binary grader (reward 1 iff quality is at least the threshold), and reports the mean share of groups whose rewards have zero variance over seeds 7 to 16. The pre-registered range of 0.40 to 0.46 at threshold 0.9 held: the share was 0.4338 (closed form 0.9^8 + 0.1^8 = 0.4305). It fell monotonically as the threshold was lowered (0.1684 at 0.8, 0.0588 at 0.7, 0.0192 at 0.6) and was 0.0072 at 0.5, under the pre-registered ceiling of 0.02. Source: `results/811-degen-sim.json`.

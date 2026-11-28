@@ -47,3 +47,13 @@ Metric: /cycles/triplet_cycle_fraction_p010 in results/792-cycle-sim.json.
 Expected direction: about 0.09, within 0.08 to 0.10; monotone rise across swept p; zero at p=0.0.
 
 Falsifier: a mean triplet cycle fraction at p=0.10 outside 0.08 to 0.10, a non-zero fraction at p=0.0, or any non-monotone step between adjacent swept p.
+
+## 2026-11-28T04:23:58Z degen-sim proposal:add6efdedccfbf73a6bd2e7e428e1db53195316f13b752f55126e648f89a329a
+
+Hypothesis: on 500 groups per seed of 8 rollouts each with latent quality uniform on 0 to 1, a strict binary grader (reward 1 iff quality >= 0.9) yields a mean zero-variance group share over seeds 7 to 16 between 0.40 and 0.46 (closed form 0.9^8 + 0.1^8 = 0.4305), a lenient grader (threshold 0.5) yields at most 0.02, and the share falls monotonically as the threshold is lowered from 0.9 to 0.5 across the swept thresholds 0.9, 0.8, 0.7, 0.6, 0.5.
+
+Metric: /strictness/degenerate_group_share_strict in results/811-degen-sim.json.
+
+Expected direction: about 0.43, within 0.40 to 0.46 at threshold 0.9; about 0.008 at 0.5; monotone fall.
+
+Falsifier: a mean strict-grader degenerate share outside 0.40 to 0.46, a lenient (0.5) share above 0.02, or any non-monotone step between adjacent swept thresholds.
