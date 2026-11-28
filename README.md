@@ -121,3 +121,7 @@ MIT. See `LICENSE`.
 ## fpr-sweep (iteration 779)
 
 `rewardcoherence fpr-sweep` reruns the `asym-sim` false-positive arm across verifier false positive rates and reports the mean share of the trained policy's mass on accepted-wrong outputs over seeds 7 to 16. The pre-registered range of 0.80 to 0.88 at a rate of 0.80 held: the share was 0.8431, and it rose monotonically across the swept rates (0.0000 at 0.0, 0.2866 at 0.1, 0.6038 at 0.3, 0.7498 at 0.5). Source: `results/779-fpr-sweep.json`.
+
+## cycle-sim (iteration 792)
+
+`rewardcoherence cycle-sim` draws 40 items per seed with a known transitive order, compares every pair once with an independent flip probability p, and reports the mean fraction of item triplets that form a preference cycle over seeds 7 to 16. The pre-registered range of 0.08 to 0.10 at p of 0.10 held: the fraction was 0.0905 (closed form p(1-p) = 0.09), and it rose monotonically across the swept p (0.0000 at 0.0, 0.0498 at 0.05, 0.1572 at 0.2, 0.2068 at 0.3). Source: `results/792-cycle-sim.json`.

@@ -142,6 +142,17 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: triplet cycle fraction of noisy pairwise comparisons over a known transitive order.
+    CycleSim {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 40)]
+        items: usize,
+        #[arg(long, value_delimiter = ',')]
+        noise: Vec<f64>,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -311,6 +322,36 @@ fn main() -> anyhow::Result<()> {
                 "sweep": sweep,
                 "points": points,
                 "params": {"prompts": prompts, "candidates": candidates, "rates": rates, "steps": rewardcoherence::asymsim::STEPS, "lr": rewardcoherence::asymsim::LR},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::CycleSim { seeds, items, noise, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let points = rewardcoherence::cyclesim::sweep(&seeds, items, &noise);
+            let monotone = rewardcoherence::cyclesim::is_monotone(&points);
+            let mut cycles = serde_json::Map::new();
+            for p in &points {
+                let key = format!("triplet_cycle_fraction_p{:03}", (p.noise * 100.0).round() as i64);
+                cycles.insert(key, serde_json::json!(p.mean_triplet_cycle_fraction));
+                println!("cycle-sim: noise {:.2} triplet cycle fraction {:.4}", p.noise, p.mean_triplet_cycle_fraction);
+            }
+            cycles.insert("monotone".into(), serde_json::json!(monotone));
+            println!("cycle-sim: monotone {monotone}");
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let join = |v: Vec<String>| v.join(",");
+            let cmd = format!("cargo run --locked -q --release -- cycle-sim --seeds {} --items {items} --noise {} --out {}", join(seeds.iter().map(|s| s.to_string()).collect()), join(noise.iter().map(|r| format!("{r:?}")).collect()), out.display());
+            let v = serde_json::json!({
+                "cycles": cycles,
+                "points": points,
+                "params": {"items": items, "noise": noise},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

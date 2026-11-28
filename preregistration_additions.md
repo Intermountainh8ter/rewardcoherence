@@ -37,3 +37,13 @@ Metric: /sweep/accepted_wrong_share_at_fpr_080 in results/779-fpr-sweep.json.
 Expected direction: about 0.84, within 0.80 to 0.88; monotone rise across swept rates.
 
 Falsifier: a mean accepted-wrong share at false positive rate 0.80 outside 0.80 to 0.88, or any non-monotone step between adjacent swept rates.
+
+## 2026-11-28T03:02:37Z cycle-sim proposal:5b6a0b29234ac5a43f3f3f84b491fb597342d71d5acb7ac5002e9f5ba896b025
+
+Hypothesis: for 40 items per seed with a known transitive order and every pair compared once with an independent flip probability p=0.10, the mean fraction of item triplets forming a preference cycle over seeds 7 to 16 lies between 0.08 and 0.10 (closed form p(1-p)=0.09), and the fraction rises monotonically across swept p of 0.0, 0.05, 0.10, 0.20, 0.30.
+
+Metric: /cycles/triplet_cycle_fraction_p010 in results/792-cycle-sim.json.
+
+Expected direction: about 0.09, within 0.08 to 0.10; monotone rise across swept p; zero at p=0.0.
+
+Falsifier: a mean triplet cycle fraction at p=0.10 outside 0.08 to 0.10, a non-zero fraction at p=0.0, or any non-monotone step between adjacent swept p.
