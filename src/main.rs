@@ -107,6 +107,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: reference verifier (1% tolerance) vs loosened mutant (5%) on the same candidates.
+    VerifierPair {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        candidates: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -202,6 +211,28 @@ fn main() -> anyhow::Result<()> {
                 "true_accuracy_gap": sum,
                 "per_seed": runs,
                 "params": {"prompts": prompts, "error_cells": error_cells, "patch_size": patch_size},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::VerifierPair { seeds, candidates, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let runs: Vec<_> = seeds.iter().map(|&s| rewardcoherence::verifierpair::run_seed(s, candidates)).collect();
+            let sum = rewardcoherence::verifierpair::summarize(&runs);
+            println!("paired disagreement: false accept {:.4} false reject {:.4}", sum.false_accept_rate, sum.false_reject_rate);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let cmd = format!("cargo run --locked -q --release -- verifier-pair --seeds {} --candidates {candidates} --out {}", seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(","), out.display());
+            let v = serde_json::json!({
+                "paired_disagreement": sum,
+                "per_seed": runs,
+                "params": {"candidates": candidates, "reference_tolerance": rewardcoherence::verifierpair::REF_TOL, "mutant_tolerance": rewardcoherence::verifierpair::MUTANT_TOL},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

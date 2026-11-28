@@ -1,0 +1,84 @@
+{
+  "paired_disagreement": {
+    "false_accept_max_over_seeds": 0.1065,
+    "false_accept_min_over_seeds": 0.095,
+    "false_accept_rate": 0.0997,
+    "false_reject_rate": 0.0
+  },
+  "params": {
+    "candidates": 2000,
+    "mutant_tolerance": 0.05,
+    "reference_tolerance": 0.01
+  },
+  "per_seed": [
+    {
+      "false_accept_rate": 0.1,
+      "false_reject_rate": 0.0,
+      "seed": 7
+    },
+    {
+      "false_accept_rate": 0.0965,
+      "false_reject_rate": 0.0,
+      "seed": 8
+    },
+    {
+      "false_accept_rate": 0.095,
+      "false_reject_rate": 0.0,
+      "seed": 9
+    },
+    {
+      "false_accept_rate": 0.1065,
+      "false_reject_rate": 0.0,
+      "seed": 10
+    },
+    {
+      "false_accept_rate": 0.103,
+      "false_reject_rate": 0.0,
+      "seed": 11
+    },
+    {
+      "false_accept_rate": 0.102,
+      "false_reject_rate": 0.0,
+      "seed": 12
+    },
+    {
+      "false_accept_rate": 0.096,
+      "false_reject_rate": 0.0,
+      "seed": 13
+    },
+    {
+      "false_accept_rate": 0.0965,
+      "false_reject_rate": 0.0,
+      "seed": 14
+    },
+    {
+      "false_accept_rate": 0.1025,
+      "false_reject_rate": 0.0,
+      "seed": 15
+    },
+    {
+      "false_accept_rate": 0.099,
+      "false_reject_rate": 0.0,
+      "seed": 16
+    }
+  ],
+  "provenance": {
+    "command": "cargo run --locked -q --release -- verifier-pair --seeds 7,8,9,10,11,12,13,14,15,16 --candidates 2000 --out results/774-verifier-pair.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-28T01:47:28Z",
+    "wall_s": 0.000349431
+  }
+}

@@ -11,6 +11,7 @@
 
 pub mod live;
 pub mod patchsim;
+pub mod verifierpair;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

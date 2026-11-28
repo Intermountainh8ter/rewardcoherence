@@ -109,3 +109,7 @@ MIT. See `LICENSE`.
 ## patch-sim (model-free toy)
 
 `rewardcoherence patch-sim` compares two verifier patches that close the same number of exploitable cells (the 20 highest-reward versus the 20 lowest-reward of 40, over 200 prompts). In `results/762-patch-sim.json` the true accuracy gap (high-reward patch minus low-reward patch) over seeds 7 to 16 has a maximum of 0.0550, a minimum of 0.0100 and a mean of 0.0375 (fractions of prompts answered correctly). Toy numbers only; they say nothing about any real reward model.
+
+## verifier-pair (model-free)
+
+`rewardcoherence verifier-pair` runs a reference verifier (relative tolerance 0.01) and a loosened mutant (0.05) on the same 2000 synthetic candidates per seed. Over seeds 7 to 16 the mean false-accept rate is 0.0997 (per-seed range 0.095 to 0.1065) and the false-reject rate is 0, as pre-registered in `preregistration_additions.md`. Source: `results/774-verifier-pair.json`.
