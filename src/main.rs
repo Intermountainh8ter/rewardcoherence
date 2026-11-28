@@ -129,6 +129,19 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: accepted-wrong mass share of the trained policy across verifier false positive rates.
+    FprSweep {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 500)]
+        prompts: usize,
+        #[arg(long, default_value_t = 8)]
+        candidates: usize,
+        #[arg(long, value_delimiter = ',')]
+        rates: Vec<f64>,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -268,6 +281,36 @@ fn main() -> anyhow::Result<()> {
                 "sweep": sum,
                 "per_seed": runs,
                 "params": {"prompts": prompts, "candidates": candidates, "error_rate": error_rate, "steps": rewardcoherence::asymsim::STEPS, "lr": rewardcoherence::asymsim::LR},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::FprSweep { seeds, prompts, candidates, rates, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let points = rewardcoherence::fprsweep::sweep(&seeds, prompts, candidates, &rates);
+            let monotone = rewardcoherence::fprsweep::is_monotone(&points);
+            let mut sweep = serde_json::Map::new();
+            for p in &points {
+                let key = format!("accepted_wrong_share_at_fpr_{:03}", (p.rate * 100.0).round() as i64);
+                sweep.insert(key, serde_json::json!(p.mean_accepted_wrong_share));
+                println!("fpr-sweep: rate {:.2} accepted-wrong share {:.4}", p.rate, p.mean_accepted_wrong_share);
+            }
+            sweep.insert("monotone".into(), serde_json::json!(monotone));
+            println!("fpr-sweep: monotone {monotone}");
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let join = |v: Vec<String>| v.join(",");
+            let cmd = format!("cargo run --locked -q --release -- fpr-sweep --seeds {} --prompts {prompts} --candidates {candidates} --rates {} --out {}", join(seeds.iter().map(|s| s.to_string()).collect()), join(rates.iter().map(|r| format!("{r:?}")).collect()), out.display());
+            let v = serde_json::json!({
+                "sweep": sweep,
+                "points": points,
+                "params": {"prompts": prompts, "candidates": candidates, "rates": rates, "steps": rewardcoherence::asymsim::STEPS, "lr": rewardcoherence::asymsim::LR},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

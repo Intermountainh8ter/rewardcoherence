@@ -117,3 +117,7 @@ MIT. See `LICENSE`.
 ## asym-sim (iteration 778, null result)
 
 `rewardcoherence asym-sim` trains a softmax policy by exact policy-gradient ascent against a verifier that wrongly accepts wrong outputs (false-positive arm) or wrongly rejects the correct one (false-negative arm). The pre-registered range of 0.45 to 0.60 for the false-positive arm was falsified: the mean acceptance-minus-correctness gap over seeds 7 to 16 was 0.2866 (per-seed range 0.2552 to 0.3088), because gradient ascent from a uniform start splits mass equally among accepted outputs rather than concentrating it on a wrong one. The false-negative arm gap was -0.0124, inside the at-most-0.01 bound. Source: `results/778-asym-sim.json`.
+
+## fpr-sweep (iteration 779)
+
+`rewardcoherence fpr-sweep` reruns the `asym-sim` false-positive arm across verifier false positive rates and reports the mean share of the trained policy's mass on accepted-wrong outputs over seeds 7 to 16. The pre-registered range of 0.80 to 0.88 at a rate of 0.80 held: the share was 0.8431, and it rose monotonically across the swept rates (0.0000 at 0.0, 0.2866 at 0.1, 0.6038 at 0.3, 0.7498 at 0.5). Source: `results/779-fpr-sweep.json`.

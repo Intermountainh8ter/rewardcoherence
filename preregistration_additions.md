@@ -27,3 +27,13 @@ Metric: /sweep/acceptance_minus_correct_gap in results/778-asym-sim.json (false-
 Expected direction: about 0.52, within 0.45 to 0.60; false-negative arm gap at most 0.01.
 
 Falsifier: a false-positive-arm mean gap outside 0.45 to 0.60, or a false-negative-arm gap above 0.01.
+
+## 2026-11-28T02:10:52Z fpr-sweep proposal:6c4bf72b3e60e943b9365f956b90f1ef9a3d621c2777651014422a7918754690
+
+Hypothesis: on 500 prompts per seed with 8 candidates each (one correct, seven wrong), a fixed verifier that never rejects the correct output but wrongly accepts each wrong output with probability 0.80 leaves a softmax policy trained by exact policy-gradient ascent (3000 steps, lr 1.0) with a mean accepted-wrong mass share, over seeds 7 to 16, between 0.80 and 0.88 (closed form 1 - (1-0.2^8)/(8*0.8) = 0.844), and the share rises monotonically across the swept rates 0.0, 0.1, 0.3, 0.5, 0.8.
+
+Metric: /sweep/accepted_wrong_share_at_fpr_080 in results/779-fpr-sweep.json.
+
+Expected direction: about 0.84, within 0.80 to 0.88; monotone rise across swept rates.
+
+Falsifier: a mean accepted-wrong share at false positive rate 0.80 outside 0.80 to 0.88, or any non-monotone step between adjacent swept rates.
