@@ -17,3 +17,13 @@ Metric: /paired_disagreement/false_accept_rate in results/774-verifier-pair.json
 Expected direction: about 0.10 (closed form 0.5 * 0.04 / 0.2), within 0.08 to 0.12; false_reject_rate equals 0.
 
 Falsifier: a mean false-accept rate outside 0.08 to 0.12, or any false reject.
+
+## 2026-11-28T02:05:05Z asym-sim proposal:799c3b8da17038180f00f19d9e8cd41a8c09c1c007d6886bc0f110a7a99f9d78
+
+Hypothesis: on 500 prompts per seed with 8 candidate outputs each (one correct, seven wrong), a fixed verifier that wrongly accepts each wrong output with probability 0.10 (and never rejects the correct one) leaves a softmax policy trained by exact policy-gradient ascent with an acceptance-minus-correctness gap, mean over seeds 7 to 16, between 0.45 and 0.60 (closed form 1 - 0.9^7), while a verifier that wrongly rejects the correct output with probability 0.10 (and never accepts a wrong one) leaves a gap of at most 0.01.
+
+Metric: /sweep/acceptance_minus_correct_gap in results/778-asym-sim.json (false-positive arm mean over seeds); the false-negative arm is /sweep/fn_arm_gap.
+
+Expected direction: about 0.52, within 0.45 to 0.60; false-negative arm gap at most 0.01.
+
+Falsifier: a false-positive-arm mean gap outside 0.45 to 0.60, or a false-negative-arm gap above 0.01.

@@ -113,3 +113,7 @@ MIT. See `LICENSE`.
 ## verifier-pair (model-free)
 
 `rewardcoherence verifier-pair` runs a reference verifier (relative tolerance 0.01) and a loosened mutant (0.05) on the same 2000 synthetic candidates per seed. Over seeds 7 to 16 the mean false-accept rate is 0.0997 (per-seed range 0.095 to 0.1065) and the false-reject rate is 0, as pre-registered in `preregistration_additions.md`. Source: `results/774-verifier-pair.json`.
+
+## asym-sim (iteration 778, null result)
+
+`rewardcoherence asym-sim` trains a softmax policy by exact policy-gradient ascent against a verifier that wrongly accepts wrong outputs (false-positive arm) or wrongly rejects the correct one (false-negative arm). The pre-registered range of 0.45 to 0.60 for the false-positive arm was falsified: the mean acceptance-minus-correctness gap over seeds 7 to 16 was 0.2866 (per-seed range 0.2552 to 0.3088), because gradient ascent from a uniform start splits mass equally among accepted outputs rather than concentrating it on a wrong one. The false-negative arm gap was -0.0124, inside the at-most-0.01 bound. Source: `results/778-asym-sim.json`.

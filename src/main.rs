@@ -116,6 +116,19 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: policy-gradient policy against a false-positive vs a false-negative verifier.
+    AsymSim {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 500)]
+        prompts: usize,
+        #[arg(long, default_value_t = 8)]
+        candidates: usize,
+        #[arg(long, default_value_t = 0.10)]
+        error_rate: f64,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -233,6 +246,28 @@ fn main() -> anyhow::Result<()> {
                 "paired_disagreement": sum,
                 "per_seed": runs,
                 "params": {"candidates": candidates, "reference_tolerance": rewardcoherence::verifierpair::REF_TOL, "mutant_tolerance": rewardcoherence::verifierpair::MUTANT_TOL},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::AsymSim { seeds, prompts, candidates, error_rate, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let runs: Vec<_> = seeds.iter().map(|&s| rewardcoherence::asymsim::run_seed(s, prompts, candidates, error_rate)).collect();
+            let sum = rewardcoherence::asymsim::summarize(&runs);
+            println!("asym-sim: false-positive arm gap {:.4} false-negative arm gap {:.4}", sum.acceptance_minus_correct_gap, sum.fn_arm_gap);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let cmd = format!("cargo run --locked -q --release -- asym-sim --seeds {} --prompts {prompts} --candidates {candidates} --error-rate {error_rate} --out {}", seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(","), out.display());
+            let v = serde_json::json!({
+                "sweep": sum,
+                "per_seed": runs,
+                "params": {"prompts": prompts, "candidates": candidates, "error_rate": error_rate, "steps": rewardcoherence::asymsim::STEPS, "lr": rewardcoherence::asymsim::LR},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

@@ -9,6 +9,7 @@
 //! We measure self-agreement with Kendall's tau-b between two rankings
 //! of the same N items. See `docs/PREREGISTRATION.md` for the full plan.
 
+pub mod asymsim;
 pub mod live;
 pub mod patchsim;
 pub mod verifierpair;
