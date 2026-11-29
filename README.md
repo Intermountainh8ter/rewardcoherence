@@ -45,6 +45,8 @@ Kendall's tau-b between the reward model's scores of the T=0.3 responses and of 
 
 **Group correlation toy (simulated, iteration 1020).** `rewardcoherence group-corr` draws 20000 groups of eight verifier-error indicators per seed (seeds 7 to 16, marginal error rate 0.3, beta-binomial). At within-group correlation 0.530 the mean effective sample size is 1.7009 against a closed form of 1.6985, and the share of groups with all eight verdicts equal rises by 0.4553 over correlation 0 ([results/1020-group-corr.json](results/1020-group-corr.json)). The correlation is planted by the simulator, so this checks the arithmetic and says nothing about any real verifier.
 
+**Exploit search toy (simulated, iteration 1024).** `rewardcoherence exploit-search` queries a verifier that accepts each wrong candidate independently with a false-positive rate f (2000 trials per seed, seeds 7 to 16, budget 100 queries). At f=0.3 the mean queries to the first accepted exploit is 3.3362; at f=0.01 the share of trials that find one within the budget is 0.6391 against a closed form of 0.6340, and at f=0 no trial finds one ([results/1024-exploit-search.json](results/1024-exploit-search.json)). The acceptance rates are planted by the simulator, so this checks the arithmetic and says nothing about any real verifier.
+
 Rendered by `rewardcoherence report` from `results/*.json`. The fixture is committed under `fixtures/` with its hash; generated responses stay out of the repository (their SHA-256, byte length and token count travel with the scores). [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) amendment 1 fixed the reading of the tau, the generator, the reward model and the arms before the first score was computed.
 
 ## Live audit, step by step

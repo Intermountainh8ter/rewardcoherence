@@ -16,6 +16,7 @@ pub mod crossingstep;
 pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;
+pub mod exploitsearch;
 pub mod gradergap;
 pub mod groupcorr;
 pub mod live;

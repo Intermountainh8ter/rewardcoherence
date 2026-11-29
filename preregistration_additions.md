@@ -187,3 +187,13 @@ Metric: /effective_n_at_rho_0_530 in results/1020-group-corr.json.
 Expected direction: lies between 1.65 and 1.75 (closed form 1.70).
 
 Falsifier: a mean simulated effective sample size at rho=0.530 more than 0.05 from 1.70, or an all-equal group share increase over rho=0 below 0.20.
+
+## 2026-11-29T21:41:30Z exploit-search proposal:9fdc8f5a7227e2f28eecf9538ac53f134ab9677bfa6cc94ed6003049d2208459
+
+Hypothesis: a simulated searcher queries a verifier that accepts each wrong candidate independently with false-positive rate f (2000 trials per seed, seeds 7 to 16, budget 100 queries per trial). At f=0.3 the mean queries to first accepted exploit is within 0.15 of the closed form 1/0.3=3.33; at f=0.01 the share of trials finding an exploit within the budget is within 0.03 of the closed form 1-0.99^100=0.634; at f=0 no trial finds an exploit within the budget.
+
+Metric: /summary/queries_to_first_exploit_f030 in results/1024-exploit-search.json.
+
+Expected direction: mean queries at f=0.3 lies between 3.18 and 3.48 (closed form 3.33).
+
+Falsifier: mean queries at f=0.3 more than 0.15 from 3.33, or the f=0.01 discovery share more than 0.03 from 0.634, or any f=0 trial finding an exploit.
