@@ -184,6 +184,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: fewest-weak-passes-first vs random group audit at equal label budget.
+    LowpassAudit {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 1000)]
+        groups: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: raw Kendall tau vs partial tau given length under a planted length bias.
     PartialTau {
         #[arg(long, value_delimiter = ',')]
@@ -515,6 +524,27 @@ fn main() -> anyhow::Result<()> {
             let v = serde_json::json!({
                 "audit": l,
                 "params": {"candidates": candidates, "reference_tolerance": rewardcoherence::auditbudget::REFERENCE_TOL, "loose_tolerance": rewardcoherence::auditbudget::LOOSE_TOL},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::LowpassAudit { seeds, groups, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::lowpassaudit::run(&seeds, groups);
+            println!("lowpass-audit: low-pass-first {:.4} random {:.4} diff {:.4}", l.summary.mean_low_pass_first_catch_share, l.summary.mean_random_catch_share, l.summary.low_pass_first_minus_random_catch_share);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- lowpass-audit --seeds {seeds_s} --groups {groups} --out {}", out.display());
+            let v = serde_json::json!({
+                "summary": l.summary,
+                "params": {"groups": groups, "rollouts": rewardcoherence::lowpassaudit::ROLLOUTS, "hack_fraction": rewardcoherence::lowpassaudit::HACK_FRACTION, "p_hack": rewardcoherence::lowpassaudit::P_HACK, "p_other": rewardcoherence::lowpassaudit::P_OTHER},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

@@ -97,3 +97,13 @@ Metric: /audit/max_abs_dev_random_from_budget in results/978-audit-budget.json.
 Expected direction: max absolute deviation of the random-audit catch share from f below 0.03; targeted catch share at f=0.28 at least 0.99.
 
 Falsifier: a random-audit max deviation of 0.03 or more across the three budgets, or a targeted-audit catch share below 0.99 at f=0.28.
+
+## 2026-11-29T17:40:40Z lowpass-audit proposal:ff6f4a49cd2d6b22e55e03a649201221f97b486aef91ec8f22588a18ccdbe60b
+
+Hypothesis: on 1000 synthetic groups per seed (8 rollouts each; 20% hack-prone, weak-verifier pass probability 0.2 per rollout for hack-prone groups and 0.6 for others), auditing the lowest weak-pass-count groups first (ties broken at random) at a budget of 20% of groups catches a mean (seeds 7 to 16) share of hack-prone groups between 0.70 and 0.85, while a random audit at the same budget catches a mean share within 0.03 of 0.20 (closed form: share equals budget); the difference is at least 0.50.
+
+Metric: /summary/low_pass_first_minus_random_catch_share in results/979-lowpass-audit.json.
+
+Expected direction: low-pass-first minus random catch share about 0.58, at least 0.50; low-pass-first share within 0.70 to 0.85; random share within 0.03 of 0.20.
+
+Falsifier: a mean low-pass-first minus random catch-share difference below 0.50, or a random-audit mean share further than 0.03 from the budget fraction.

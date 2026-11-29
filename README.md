@@ -27,6 +27,8 @@ Kendall's tau-b between the reward model's scores of the T=0.3 responses and of 
 
 **Audit budget toy (simulated, iteration 978).** `rewardcoherence audit-budget` audits the accepted set of a 0.05-tolerance verifier against the 0.01 reference (2000 candidates per seed, seeds 7 to 16). A random audit's mean catch share deviates from the label budget by at most 0.0074 across budgets 0.1, 0.28 and 0.5; a targeted audit catches a share of 1.0 of the accepted-but-incorrect items at budget 0.28 ([results/978-audit-budget.json](results/978-audit-budget.json)). The targeted audit orders items by their true error magnitude, so this is an upper bound that no real auditor has; it says nothing about any real verifier.
 
+**Low-pass-first audit toy (simulated, iteration 979).** `rewardcoherence lowpass-audit` audits 0.2 of 1000 groups per seed (seeds 7 to 16) and compares fewest-weak-passes-first against a random audit. The mean catch share of hack-prone groups is 0.7982 for low-pass-first and 0.2010 for random, a difference of 0.5972 ([results/979-lowpass-audit.json](results/979-lowpass-audit.json)). The hack-prone pass rates are planted by the simulator, so this checks the selection arithmetic and says nothing about any real verifier.
+
 Rendered by `rewardcoherence report` from `results/*.json`. The fixture is committed under `fixtures/` with its hash; generated responses stay out of the repository (their SHA-256, byte length and token count travel with the scores). [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) amendment 1 fixed the reading of the tau, the generator, the reward model and the arms before the first score was computed.
 
 ## Live audit, step by step
