@@ -127,3 +127,13 @@ Metric: /gap_by_step/false_positive/slope in results/1000-step-gap.json.
 Expected direction: false-positive gap slope decreases to about -0.009 per step; false-negative gap slope increases to about +0.009 per step.
 
 Falsifier: a mean false-positive slope outside -0.0105 to -0.0075, a false-negative slope outside 0.0075 to 0.0105, or any seed where the two slopes share a sign.
+
+## 2026-11-29T20:15:11Z shared-pattern proposal:8a87007c9c89addbc921b735ac3ff652475765b451b6ec2d83eae4ca1f7af742
+
+Hypothesis: with 200 training prompts, 8 answer types (one correct, seven wrong) and 200 wrongly accepted cells in both verifiers, a softmax policy trained 300 steps (lr 1.0) by exact policy gradient on logits shared[type] + own[prompt,type] has a mean-over-seeds (7 to 16) held-out true accuracy (shared logits only) that is at least 0.20 higher under the scattered verifier than under the shared-pattern verifier, because only the shared pattern transfers to unseen prompts.
+
+Metric: /summary/heldout_true_accuracy_gap_mean in results/1008-shared-pattern.json (scattered minus shared-pattern).
+
+Expected direction: positive, at least 0.20 (range 0.20 to 0.80). An always-accept verifier row is reported as a control.
+
+Falsifier: a mean held-out true accuracy gap below 0.20, or a non-positive gap in any seed.

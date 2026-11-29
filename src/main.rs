@@ -204,6 +204,17 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: equal wrong-accept counts, scattered vs concentrated in one wrong type, held-out true accuracy.
+    SharedPattern {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        prompts: usize,
+        #[arg(long, default_value_t = 300)]
+        steps: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: fewest-weak-passes-first vs random group audit at equal label budget.
     LowpassAudit {
         #[arg(long, value_delimiter = ',')]
@@ -586,6 +597,28 @@ fn main() -> anyhow::Result<()> {
             let v = serde_json::json!({
                 "gap_by_step": g,
                 "params": {"steps": steps, "samples": samples, "p_start": rewardcoherence::stepgap::P_START, "p_end": rewardcoherence::stepgap::P_END, "fp_rate": rewardcoherence::stepgap::FP_RATE, "fn_rate": rewardcoherence::stepgap::FN_RATE},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::SharedPattern { seeds, prompts, steps, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::sharedpattern::run(&seeds, prompts, steps);
+            println!("shared-pattern: scattered {:.4} shared {:.4} gap {:.4}", l.scattered.heldout_true_accuracy_mean, l.shared_pattern.heldout_true_accuracy_mean, l.summary.heldout_true_accuracy_gap_mean);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- shared-pattern --seeds {seeds_s} --prompts {prompts} --steps {steps} --out {}", out.display());
+            let v = serde_json::json!({
+                "verifiers": {"scattered": l.scattered, "shared_pattern": l.shared_pattern, "always_accept": l.always_accept},
+                "summary": l.summary,
+                "params": {"prompts": prompts, "steps": steps, "types": rewardcoherence::sharedpattern::TYPES, "lr": rewardcoherence::sharedpattern::LR, "wrong_accepted_cells": prompts},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;
