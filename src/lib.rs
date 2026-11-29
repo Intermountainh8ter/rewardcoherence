@@ -15,6 +15,7 @@ pub mod degensim;
 pub mod fprsweep;
 pub mod live;
 pub mod patchsim;
+pub mod randomreward;
 pub mod verifierpair;
 
 use rand::SeedableRng;

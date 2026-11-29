@@ -166,6 +166,23 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: policy-gradient softmax policy under an exact verifier and a random-reward verifier.
+    RandomReward {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 500)]
+        prompts: usize,
+        #[arg(long, default_value_t = 8)]
+        candidates: usize,
+        #[arg(long, default_value_t = 0.5)]
+        accept_rate: f64,
+        #[arg(long, default_value_t = 3000)]
+        steps: usize,
+        #[arg(long, default_value_t = 1.0)]
+        lr: f64,
+        #[arg(long)]
+        out: PathBuf,
+    },
     Version,
 }
 
@@ -401,6 +418,33 @@ fn main() -> anyhow::Result<()> {
                 "strictness": strictness,
                 "points": points,
                 "params": {"groups": groups, "group_size": group_size, "thresholds": thresholds},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::RandomReward { seeds, prompts, candidates, accept_rate, steps, lr, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let random = rewardcoherence::randomreward::arm(&seeds, prompts, candidates, Some(accept_rate), steps, lr);
+            let exact = rewardcoherence::randomreward::arm(&seeds, prompts, candidates, None, steps, lr);
+            println!("random-reward: random arm gap {:.4} exact arm gap {:.4}", random.mean_gap, exact.mean_gap);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- random-reward --seeds {seeds_s} --prompts {prompts} --candidates {candidates} --accept-rate {accept_rate:?} --out {}", out.display());
+            let v = serde_json::json!({
+                "random_reward": {
+                    "acceptance_correctness_gap": random.mean_gap,
+                    "exact_arm_gap": exact.mean_gap,
+                    "random_arm": random,
+                    "exact_arm": exact,
+                },
+                "params": {"prompts": prompts, "candidates": candidates, "accept_rate": accept_rate, "steps": steps, "lr": lr},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

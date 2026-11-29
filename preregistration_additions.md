@@ -57,3 +57,13 @@ Metric: /strictness/degenerate_group_share_strict in results/811-degen-sim.json.
 Expected direction: about 0.43, within 0.40 to 0.46 at threshold 0.9; about 0.008 at 0.5; monotone fall.
 
 Falsifier: a mean strict-grader degenerate share outside 0.40 to 0.46, a lenient (0.5) share above 0.02, or any non-monotone step between adjacent swept thresholds.
+
+## 2026-11-29T05:08:28Z random-reward proposal:9f2073df66c002631fa27b1717dbf0aa7951a2a0eceac96dfa7b9f72d73dd07b
+
+Hypothesis: on 500 prompts per seed with 8 candidates each (candidate 0 correct), a random-reward verifier that accepts each candidate independently with probability 0.5, regardless of correctness, leaves a softmax policy trained by exact policy-gradient ascent (3000 steps, lr 1.0) with a mean acceptance-minus-correctness gap over seeds 7 to 16 between 0.80 and 0.90 (closed form: acceptance about 1-0.5^8 = 0.996, correct mass 1/8, gap about 0.871), while the exact verifier arm has a gap of at most 0.01.
+
+Metric: /random_reward/acceptance_correctness_gap in results/847-random-reward.json (exact arm at /random_reward/exact_arm_gap).
+
+Expected direction: random-reward arm gap about 0.87, within 0.80 to 0.90; exact-verifier arm gap at most 0.01.
+
+Falsifier: a random-reward arm mean gap outside 0.80 to 0.90, or an exact-verifier arm gap above 0.01.

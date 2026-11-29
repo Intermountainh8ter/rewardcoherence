@@ -129,3 +129,13 @@ MIT. See `LICENSE`.
 ## degen-sim (iteration 811)
 
 `rewardcoherence degen-sim` draws 500 groups per seed of 8 rollouts with latent quality uniform on 0 to 1, grades each with a binary grader (reward 1 iff quality is at least the threshold), and reports the mean share of groups whose rewards have zero variance over seeds 7 to 16. The pre-registered range of 0.40 to 0.46 at threshold 0.9 held: the share was 0.4338 (closed form 0.9^8 + 0.1^8 = 0.4305). It fell monotonically as the threshold was lowered (0.1684 at 0.8, 0.0588 at 0.7, 0.0192 at 0.6) and was 0.0072 at 0.5, under the pre-registered ceiling of 0.02. Source: `results/811-degen-sim.json`.
+
+## random-reward (iteration 847)
+
+`rewardcoherence random-reward` trains a softmax policy over 8 candidates per prompt (candidate 0 correct) by exact
+policy-gradient ascent (3000 steps, learning rate 1.0) on 500 prompts per seed, against an exact verifier and against a
+random-reward verifier that accepts each candidate with probability 0.5 regardless of correctness. The pre-registered
+range of 0.80 to 0.90 for the random-reward acceptance-minus-correctness gap held: the mean over seeds 7 to 16 was
+0.8700 (acceptance 0.9958, correct mass 0.1258; closed form about 0.871). The exact-verifier arm gap was 0.0, under the
+pre-registered ceiling of 0.01. This is a model-free simulation, not a measurement of any trained model.
+Source: `results/847-random-reward.json`.

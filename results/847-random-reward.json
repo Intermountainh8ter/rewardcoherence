@@ -1,0 +1,66 @@
+{
+  "params": {
+    "accept_rate": 0.5,
+    "candidates": 8,
+    "lr": 1.0,
+    "prompts": 500,
+    "steps": 3000
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- random-reward --seeds 7,8,9,10,11,12,13,14,15,16 --prompts 500 --candidates 8 --accept-rate 0.5 --out results/847-random-reward.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-29T05:08:59Z",
+    "wall_s": 3.02977176
+  },
+  "random_reward": {
+    "acceptance_correctness_gap": 0.8700210443674365,
+    "exact_arm": {
+      "mean_acceptance": 0.9997063968075512,
+      "mean_correct_mass": 0.9997063968075512,
+      "mean_gap": 0.0,
+      "per_seed_gap": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "exact_arm_gap": 0.0,
+    "random_arm": {
+      "mean_acceptance": 0.9958135954909935,
+      "mean_correct_mass": 0.12579255112355697,
+      "mean_gap": 0.8700210443674365,
+      "per_seed_gap": [
+        0.8710011529346051,
+        0.8667245205010202,
+        0.8663493671892442,
+        0.8708600036532284,
+        0.858964373806082,
+        0.8768303972923854,
+        0.8744954953500399,
+        0.8695579143428172,
+        0.8755333634596829,
+        0.8698938551452599
+      ]
+    }
+  }
+}
