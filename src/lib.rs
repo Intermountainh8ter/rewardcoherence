@@ -20,6 +20,7 @@ pub mod lowpassaudit;
 pub mod partialtau;
 pub mod patchsim;
 pub mod randomreward;
+pub mod residualhack;
 pub mod sharedpattern;
 pub mod stepgap;
 pub mod strictnessladder;

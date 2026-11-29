@@ -137,3 +137,13 @@ Metric: /summary/heldout_true_accuracy_gap_mean in results/1008-shared-pattern.j
 Expected direction: positive, at least 0.20 (range 0.20 to 0.80). An always-accept verifier row is reported as a control.
 
 Falsifier: a mean held-out true accuracy gap below 0.20, or a non-positive gap in any seed.
+
+## 2026-11-29T20:25:33Z residual-hack proposal:f48a3bdeb5c3fc1708160e52471a726665db9e5829a4c59379844061637576a9
+
+Hypothesis: with 2000 synthetic outputs per seed (0.5 correct, 0.2 hacked-but-weakly-accepted, 0.3 wrong-and-rejected; seeds 7 to 16), a random strong-verifier audit of 0.28 of weak passes (a perfect strong grader removes the hacks it catches) leaves a mean hacked share of accepted reward of 0.2236 (closed form 0.144/0.644), within 0.02 absolute; the audit-nothing row sits near 0.2857, audit-all at 0, and the always-accept grader at 0.2.
+
+Metric: /summary/residual_hacked_share_at_audit_fraction_0.28 in results/1010-residual-hack.json.
+
+Expected direction: falls from the audit-nothing 0.2857 to about 0.2236 (range 0.2036 to 0.2436).
+
+Falsifier: mean residual hacked share at audit fraction 0.28 outside [0.2036, 0.2436], or the share not monotonically decreasing in audit fraction.
