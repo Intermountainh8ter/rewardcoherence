@@ -117,3 +117,13 @@ Metric: /graders/lenient_minus_strict_reward in results/994-grader-gap.json.
 Expected direction: gap about 0.30, within 0.28 to 0.32; hackable share of lenient reward about 0.125; strict hacked reward exactly 0.
 
 Falsifier: a mean gap outside 0.28 to 0.32, a hackable share of lenient reward outside 0.10 to 0.15, or any strict reward paid to a hacked output.
+
+## 2026-11-29T19:33:55Z step-gap proposal:b053748d498f950d0406af0b0fa9bfebfb3c757040429aeb94eb764bc01270af
+
+Hypothesis: with correct probability rising linearly from 0.2 to 0.8 over 21 steps (2000 samples per step per seed, seeds 7 to 16), a grader that accepts wrong outputs with probability 0.3 has a reward gap (grader minus strict) that shrinks with a mean slope of -0.009 per step (closed form -0.3*0.6/20), within -0.0105 to -0.0075, while a grader that rejects correct outputs with probability 0.3 has a reward gap (strict minus grader) that grows with a mean slope of +0.009 per step, within 0.0075 to 0.0105; the two slopes have opposite signs in every seed.
+
+Metric: /gap_by_step/false_positive/slope in results/1000-step-gap.json.
+
+Expected direction: false-positive gap slope decreases to about -0.009 per step; false-negative gap slope increases to about +0.009 per step.
+
+Falsifier: a mean false-positive slope outside -0.0105 to -0.0075, a false-negative slope outside 0.0075 to 0.0105, or any seed where the two slopes share a sign.

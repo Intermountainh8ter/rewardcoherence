@@ -31,6 +31,8 @@ Kendall's tau-b between the reward model's scores of the T=0.3 responses and of 
 
 **Grader gap toy (simulated, iteration 994).** `rewardcoherence grader-gap` scores 2000 synthetic outputs per seed (seeds 7 to 16) with a lenient and a strict extractor. The mean lenient reward is 0.7946 and the strict 0.5012, a gap of 0.2934; hacked outputs earn 0.1237 of the lenient reward and 0 of the strict ([results/994-grader-gap.json](results/994-grader-gap.json)). The output mix is planted by the simulator, so this checks the arithmetic and says nothing about any real grader.
 
+**Step gap toy (simulated, iteration 1000).** `rewardcoherence step-gap` raises a synthetic policy's correct probability linearly from 0.2 to 0.8 over 21 steps (2000 samples per step per seed, seeds 7 to 16) and fits the reward gap against strict correctness. A grader that accepts wrong outputs with probability 0.3 has a mean gap slope of -0.00906 per step; one that rejects correct outputs with probability 0.3 has +0.00899 per step, and the signs are opposite in every seed ([results/1000-step-gap.json](results/1000-step-gap.json)). The policy and error rates are planted by the simulator, so this checks the arithmetic and says nothing about any real grader.
+
 Rendered by `rewardcoherence report` from `results/*.json`. The fixture is committed under `fixtures/` with its hash; generated responses stay out of the repository (their SHA-256, byte length and token count travel with the scores). [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) amendment 1 fixed the reading of the tau, the generator, the reward model and the arms before the first score was computed.
 
 ## Live audit, step by step
