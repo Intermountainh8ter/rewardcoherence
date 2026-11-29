@@ -147,3 +147,13 @@ Metric: /summary/residual_hacked_share_at_audit_fraction_0.28 in results/1010-re
 Expected direction: falls from the audit-nothing 0.2857 to about 0.2236 (range 0.2036 to 0.2436).
 
 Falsifier: mean residual hacked share at audit fraction 0.28 outside [0.2036, 0.2436], or the share not monotonically decreasing in audit fraction.
+
+## 2026-11-29T20:29:37Z audit-train proposal:c5eee5cc03674779ce15d2145ce38b39c546e387497fd7edc28e130a85a87248
+
+Hypothesis: a softmax policy over 8 answer types (1 correct, 1 hacked that the weak grader accepts, 6 wrong and rejected), trained 300 steps (lr 1.0, exact policy gradient, init logits N(0,0.1), seeds 7 to 16), has a mean final true accuracy under audit-all (hack reward removed with probability 1.0) that is at least 0.60 higher than under an always-accept grader (every type paid reward 1, policy stays near uniform); true accuracy rises monotonically with audit fraction over 0.0, 0.28, 0.5, 1.0 in every seed, and at audit fraction 0.0 it sits within 0.15 of 0.5 because hack and correct are paid equally.
+
+Metric: /summary/always_accept_correctness_gap in results/1011-audit-train.json.
+
+Expected direction: increases to at least 0.60 (range 0.60 to 1.0).
+
+Falsifier: a mean audit-all minus always-accept true accuracy gap below 0.60, a seed where true accuracy is not increasing in audit fraction, or an audit-fraction-0.0 accuracy more than 0.15 from 0.5.
