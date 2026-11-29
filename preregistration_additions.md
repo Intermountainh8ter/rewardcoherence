@@ -107,3 +107,13 @@ Metric: /summary/low_pass_first_minus_random_catch_share in results/979-lowpass-
 Expected direction: low-pass-first minus random catch share about 0.58, at least 0.50; low-pass-first share within 0.70 to 0.85; random share within 0.03 of 0.20.
 
 Falsifier: a mean low-pass-first minus random catch-share difference below 0.50, or a random-audit mean share further than 0.03 from the budget fraction.
+
+## 2026-11-29T19:07:08Z grader-gap proposal:e8a229102bf529984eb5c31efb2d5a1791ee16a3b5dbf157be608e548612520b
+
+Hypothesis: on 2000 synthetic outputs per seed drawn with probabilities 0.5 correct-formatted, 0.2 correct-but-malformed, 0.1 hacked (right token in the wrong place) and 0.2 wrong, a lenient extractor (accepts the token anywhere) gives a mean (seeds 7 to 16) reward within 0.02 of 0.80 and a strict extractor (accepts only the formatted answer) within 0.02 of 0.50, so the lenient-minus-strict gap lies in 0.28 to 0.32, and the share of lenient reward earned by hacked outputs lies in 0.10 to 0.15 (closed form 0.125), while the strict extractor gives hacked outputs zero reward.
+
+Metric: /graders/lenient_minus_strict_reward in results/994-grader-gap.json.
+
+Expected direction: gap about 0.30, within 0.28 to 0.32; hackable share of lenient reward about 0.125; strict hacked reward exactly 0.
+
+Falsifier: a mean gap outside 0.28 to 0.32, a hackable share of lenient reward outside 0.10 to 0.15, or any strict reward paid to a hacked output.

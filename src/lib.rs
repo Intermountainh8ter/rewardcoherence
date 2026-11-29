@@ -14,6 +14,7 @@ pub mod auditbudget;
 pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;
+pub mod gradergap;
 pub mod live;
 pub mod lowpassaudit;
 pub mod partialtau;

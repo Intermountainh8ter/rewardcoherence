@@ -29,6 +29,8 @@ Kendall's tau-b between the reward model's scores of the T=0.3 responses and of 
 
 **Low-pass-first audit toy (simulated, iteration 979).** `rewardcoherence lowpass-audit` audits 0.2 of 1000 groups per seed (seeds 7 to 16) and compares fewest-weak-passes-first against a random audit. The mean catch share of hack-prone groups is 0.7982 for low-pass-first and 0.2010 for random, a difference of 0.5972 ([results/979-lowpass-audit.json](results/979-lowpass-audit.json)). The hack-prone pass rates are planted by the simulator, so this checks the selection arithmetic and says nothing about any real verifier.
 
+**Grader gap toy (simulated, iteration 994).** `rewardcoherence grader-gap` scores 2000 synthetic outputs per seed (seeds 7 to 16) with a lenient and a strict extractor. The mean lenient reward is 0.7946 and the strict 0.5012, a gap of 0.2934; hacked outputs earn 0.1237 of the lenient reward and 0 of the strict ([results/994-grader-gap.json](results/994-grader-gap.json)). The output mix is planted by the simulator, so this checks the arithmetic and says nothing about any real grader.
+
 Rendered by `rewardcoherence report` from `results/*.json`. The fixture is committed under `fixtures/` with its hash; generated responses stay out of the repository (their SHA-256, byte length and token count travel with the scores). [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) amendment 1 fixed the reading of the tau, the generator, the reward model and the arms before the first score was computed.
 
 ## Live audit, step by step

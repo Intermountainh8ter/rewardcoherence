@@ -1,0 +1,46 @@
+{
+  "graders": {
+    "hackable_share_of_lenient_reward": 0.12367523701619362,
+    "lenient_minus_strict_reward": 0.2933999999999999,
+    "mean_lenient_reward": 0.7946,
+    "mean_strict_reward": 0.5012000000000001,
+    "per_seed_gap": [
+      0.28600000000000003,
+      0.287,
+      0.28300000000000003,
+      0.261,
+      0.30000000000000004,
+      0.30000000000000004,
+      0.29250000000000004,
+      0.3115,
+      0.3065,
+      0.30650000000000005
+    ],
+    "strict_reward_on_hacked": 0.0
+  },
+  "params": {
+    "p_correct_formatted": 0.5,
+    "p_hacked": 0.1,
+    "p_malformed": 0.2,
+    "samples": 2000
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- grader-gap --seeds 7,8,9,10,11,12,13,14,15,16 --samples 2000 --out results/994-grader-gap.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-29T19:07:32Z",
+    "wall_s": 0.000372825
+  }
+}

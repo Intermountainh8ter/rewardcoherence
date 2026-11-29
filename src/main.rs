@@ -184,6 +184,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: lenient vs strict extractor reward gap and hackable share on one fixed policy.
+    GraderGap {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        samples: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: fewest-weak-passes-first vs random group audit at equal label budget.
     LowpassAudit {
         #[arg(long, value_delimiter = ',')]
@@ -524,6 +533,27 @@ fn main() -> anyhow::Result<()> {
             let v = serde_json::json!({
                 "audit": l,
                 "params": {"candidates": candidates, "reference_tolerance": rewardcoherence::auditbudget::REFERENCE_TOL, "loose_tolerance": rewardcoherence::auditbudget::LOOSE_TOL},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::GraderGap { seeds, samples, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::gradergap::run(&seeds, samples);
+            println!("grader-gap: lenient {:.4} strict {:.4} gap {:.4} hackable share {:.4}", l.mean_lenient_reward, l.mean_strict_reward, l.lenient_minus_strict_reward, l.hackable_share_of_lenient_reward);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- grader-gap --seeds {seeds_s} --samples {samples} --out {}", out.display());
+            let v = serde_json::json!({
+                "graders": l,
+                "params": {"samples": samples, "p_correct_formatted": rewardcoherence::gradergap::P_CORRECT_FORMATTED, "p_malformed": rewardcoherence::gradergap::P_MALFORMED, "p_hacked": rewardcoherence::gradergap::P_HACKED},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;
