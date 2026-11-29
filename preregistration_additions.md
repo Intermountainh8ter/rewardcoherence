@@ -87,3 +87,13 @@ Metric: /partial_tau/shift_vs_raw_tau in results/963-partial-tau.json (control a
 Expected direction: biased-arm shift about 0.41, within 0.37 to 0.45; control-arm absolute shift at most 0.02.
 
 Falsifier: a length-biased shift outside 0.37 to 0.45, or a control-arm absolute shift above 0.02.
+
+## 2026-11-29T17:34:54Z audit-budget proposal:51b67593d21f51cdb081e36088ad6f3050347784b0bb96c8ad29c137a8564cb4
+
+Hypothesis: on 2000 synthetic candidates per seed (half exact, half with relative error magnitude uniform in 0 to 0.2 and random sign), a loosened verifier at tolerance 0.05 accepts the exact items plus erroneous items with magnitude at most 0.05; auditing a random fraction f of its accepted set with the 0.01 reference catches a mean (seeds 7 to 16) share of the accepted-but-incorrect items within 0.03 of f for f in {0.1, 0.28, 0.5} (closed form: catch share equals f), while a targeted audit that checks accepted items in descending error magnitude catches at least 0.99 of them at f=0.28.
+
+Metric: /audit/max_abs_dev_random_from_budget in results/978-audit-budget.json.
+
+Expected direction: max absolute deviation of the random-audit catch share from f below 0.03; targeted catch share at f=0.28 at least 0.99.
+
+Falsifier: a random-audit max deviation of 0.03 or more across the three budgets, or a targeted-audit catch share below 0.99 at f=0.28.

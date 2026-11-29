@@ -25,6 +25,8 @@ Kendall's tau-b between the reward model's scores of the T=0.3 responses and of 
 
 **Partial tau toy (simulated, iteration 963).** `rewardcoherence partial-tau` plants a length bias in a synthetic reward model (400 items, seeds 7 to 16). The mean raw-minus-partial tau shift is 0.4116 against a closed form of 0.4122, and the length-free control's absolute shift is 0.0002 ([results/963-partial-tau.json](results/963-partial-tau.json)). This shows the statistic separates a planted length bias from none; it says nothing about any real reward model.
 
+**Audit budget toy (simulated, iteration 978).** `rewardcoherence audit-budget` audits the accepted set of a 0.05-tolerance verifier against the 0.01 reference (2000 candidates per seed, seeds 7 to 16). A random audit's mean catch share deviates from the label budget by at most 0.0074 across budgets 0.1, 0.28 and 0.5; a targeted audit catches a share of 1.0 of the accepted-but-incorrect items at budget 0.28 ([results/978-audit-budget.json](results/978-audit-budget.json)). The targeted audit orders items by their true error magnitude, so this is an upper bound that no real auditor has; it says nothing about any real verifier.
+
 Rendered by `rewardcoherence report` from `results/*.json`. The fixture is committed under `fixtures/` with its hash; generated responses stay out of the repository (their SHA-256, byte length and token count travel with the scores). [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) amendment 1 fixed the reading of the tau, the generator, the reward model and the arms before the first score was computed.
 
 ## Live audit, step by step

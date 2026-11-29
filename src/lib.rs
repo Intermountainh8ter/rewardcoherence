@@ -10,6 +10,7 @@
 //! of the same N items. See `docs/PREREGISTRATION.md` for the full plan.
 
 pub mod asymsim;
+pub mod auditbudget;
 pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;
