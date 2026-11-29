@@ -17,6 +17,7 @@ pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;
 pub mod gradergap;
+pub mod groupcorr;
 pub mod live;
 pub mod lowpassaudit;
 pub mod partialtau;

@@ -231,6 +231,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: effective sample size and all-equal group share for correlated verifier errors.
+    GroupCorr {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 20000)]
+        groups: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: targeted vs random strong-verifier audit of weak passes, residual hacked share.
     TargetedAudit {
         #[arg(long, value_delimiter = ',')]
@@ -677,6 +686,30 @@ fn main() -> anyhow::Result<()> {
                 },
                 "params": {"samples": samples, "p_correct": rewardcoherence::residualhack::P_CORRECT, "p_hacked": rewardcoherence::residualhack::P_HACKED},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::GroupCorr { seeds, groups, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::groupcorr::run(&seeds, groups);
+            println!("group-corr: effective n at rho 0.530 {:.4} closed form {:.4} all-equal increase {:.4}", l.effective_n_at_rho_0_530, l.closed_form_at_rho_0_530, l.all_equal_share_increase_over_rho_0);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- group-corr --seeds {seeds_s} --out {}", out.display());
+            let v = serde_json::json!({
+                "rows": l.rows,
+                "effective_n_at_rho_0_530": l.effective_n_at_rho_0_530,
+                "closed_form_at_rho_0_530": l.closed_form_at_rho_0_530,
+                "all_equal_share_increase_over_rho_0": l.all_equal_share_increase_over_rho_0,
+                "params": {"groups": groups, "group_size": rewardcoherence::groupcorr::GROUP, "marginal_error_rate": rewardcoherence::groupcorr::P_ERR},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": [{"url": "https://arxiv.org/abs/2609.06386", "license": "arXiv paper, cited for the 0.530 correlation only; no data used"}]},
             });
             write(&out, &v)?;
         }

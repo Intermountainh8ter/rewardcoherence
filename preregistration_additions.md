@@ -177,3 +177,13 @@ Metric: /summary/crossing_step_simulated in results/1016-crossing-step.json.
 Expected direction: crossing step lies between 320 and 345 steps.
 
 Falsifier: a simulated crossing step more than 5 percent from the closed form, or an audit-all arm that crosses within 2000 steps.
+
+## 2026-11-29T21:17:46Z group-corr proposal:28dea6e37b6cccd789a374f523a877cd28a0a4349cc90753630e061a19040dd1
+
+Hypothesis: simulated groups of eight binary verifier-error indicators (marginal error rate 0.3, beta-binomial with intraclass correlation rho, 20000 groups per seed, seeds 7 to 16) at rho=0.530 have a mean empirical design-effect effective sample size (8 / (1 + 7*rho_hat), rho_hat estimated from the draws) within 0.05 of the closed form 8/(1+7*0.530)=1.70, and the share of groups with all eight verdicts equal (zero group-relative advantage) at rho=0.530 is at least 0.20 higher than at rho=0.
+
+Metric: /effective_n_at_rho_0_530 in results/1020-group-corr.json.
+
+Expected direction: lies between 1.65 and 1.75 (closed form 1.70).
+
+Falsifier: a mean simulated effective sample size at rho=0.530 more than 0.05 from 1.70, or an all-equal group share increase over rho=0 below 0.20.
