@@ -67,3 +67,13 @@ Metric: /random_reward/acceptance_correctness_gap in results/847-random-reward.j
 Expected direction: random-reward arm gap about 0.87, within 0.80 to 0.90; exact-verifier arm gap at most 0.01.
 
 Falsifier: a random-reward arm mean gap outside 0.80 to 0.90, or an exact-verifier arm gap above 0.01.
+
+## 2026-11-29T15:25:11Z strictness-ladder proposal:e853c95e145d8bbdf278635056063ecb044e03b323be1d8f1b81fac294646648
+
+Hypothesis: on 2000 synthetic candidates per seed (half exact, half with relative error magnitude uniform in 0 to 0.2 and random sign), the mean-over-seeds (7 to 16) exploit-candidate rate (accepted by the loosened verifier, rejected by the 0.01 reference) rises monotonically across the five tolerance steps 0.02, 0.03, 0.05, 0.08, 0.10 and tracks the closed form 0.5*(tol-0.01)/0.2 with a maximum absolute deviation over the five versions below 0.01; the always-accept baseline's exploit rate is 0.495 or more.
+
+Metric: /strictness/max_abs_dev_from_closed_form in results/953-strictness-ladder.json.
+
+Expected direction: below 0.01, decreasing toward 0 with more candidates; monotone increase across versions.
+
+Falsifier: a max absolute deviation of 0.01 or more, or any non-monotone step in the mean exploit rate across the ladder.

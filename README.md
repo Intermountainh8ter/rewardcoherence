@@ -139,3 +139,7 @@ range of 0.80 to 0.90 for the random-reward acceptance-minus-correctness gap hel
 0.8700 (acceptance 0.9958, correct mass 0.1258; closed form about 0.871). The exact-verifier arm gap was 0.0, under the
 pre-registered ceiling of 0.01. This is a model-free simulation, not a measurement of any trained model.
 Source: `results/847-random-reward.json`.
+
+## Strictness ladder (model-free)
+
+`rewardcoherence strictness-ladder` grades seeded synthetic candidates with relative-tolerance verifiers (0.02 to 0.10) against a 0.01 reference. Result in `results/953-strictness-ladder.json`: the mean exploit-candidate rate rises monotonically across the five versions and the maximum absolute deviation from the closed form 0.5*(tol-0.01)/0.2 is 0.00095 (pre-registered bound: below 0.01). The pre-registration also said the always-accept baseline would be 0.495 or more; the measured rate is 0.47495 (closed form 0.475), so that secondary claim was wrong. The primary metric and monotonicity held.

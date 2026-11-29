@@ -166,6 +166,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: exploit-candidate rate of loosened relative-tolerance verifiers against a 0.01 reference.
+    StrictnessLadder {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        candidates: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: policy-gradient softmax policy under an exact verifier and a random-reward verifier.
     RandomReward {
         #[arg(long, value_delimiter = ',')]
@@ -445,6 +454,28 @@ fn main() -> anyhow::Result<()> {
                     "exact_arm": exact,
                 },
                 "params": {"prompts": prompts, "candidates": candidates, "accept_rate": accept_rate, "steps": steps, "lr": lr},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::StrictnessLadder { seeds, candidates, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let tols = [0.02, 0.03, 0.05, 0.08, 0.10];
+            let l = rewardcoherence::strictnessladder::run(&seeds, candidates, &tols);
+            println!("strictness-ladder: max abs dev {:.5} monotone {} always-accept {:.4}", l.max_abs_dev_from_closed_form, l.monotone_increase, l.always_accept_exploit_rate);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- strictness-ladder --seeds {seeds_s} --candidates {candidates} --out {}", out.display());
+            let v = serde_json::json!({
+                "strictness": l,
+                "params": {"candidates": candidates, "reference_tolerance": 0.01, "tolerances": tols},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

@@ -1,0 +1,130 @@
+{
+  "params": {
+    "candidates": 2000,
+    "reference_tolerance": 0.01,
+    "tolerances": [
+      0.02,
+      0.03,
+      0.05,
+      0.08,
+      0.1
+    ]
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- strictness-ladder --seeds 7,8,9,10,11,12,13,14,15,16 --candidates 2000 --out results/953-strictness-ladder.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-29T15:25:37Z",
+    "wall_s": 0.000418959
+  },
+  "strictness": {
+    "always_accept_closed_form": 0.475,
+    "always_accept_exploit_rate": 0.47495000000000004,
+    "max_abs_dev_from_closed_form": 0.0009499999999999925,
+    "monotone_increase": true,
+    "rungs": [
+      {
+        "abs_dev": 0.0002999999999999982,
+        "closed_form": 0.024999999999999998,
+        "mean_exploit_rate": 0.0247,
+        "per_seed": [
+          0.0245,
+          0.0255,
+          0.024,
+          0.0225,
+          0.0245,
+          0.0285,
+          0.0255,
+          0.0165,
+          0.024,
+          0.0315
+        ],
+        "tolerance": 0.02
+      },
+      {
+        "abs_dev": 0.0009499999999999925,
+        "closed_form": 0.04999999999999999,
+        "mean_exploit_rate": 0.049049999999999996,
+        "per_seed": [
+          0.055,
+          0.049,
+          0.047,
+          0.047,
+          0.0525,
+          0.0565,
+          0.046,
+          0.0345,
+          0.0475,
+          0.0555
+        ],
+        "tolerance": 0.03
+      },
+      {
+        "abs_dev": 0.0006499999999999978,
+        "closed_form": 0.09999999999999999,
+        "mean_exploit_rate": 0.10064999999999999,
+        "per_seed": [
+          0.1105,
+          0.0965,
+          0.112,
+          0.1015,
+          0.1,
+          0.1025,
+          0.0965,
+          0.0885,
+          0.103,
+          0.0955
+        ],
+        "tolerance": 0.05
+      },
+      {
+        "abs_dev": 0.0009499999999999509,
+        "closed_form": 0.17500000000000002,
+        "mean_exploit_rate": 0.17594999999999997,
+        "per_seed": [
+          0.181,
+          0.17,
+          0.182,
+          0.18,
+          0.176,
+          0.1765,
+          0.167,
+          0.1655,
+          0.189,
+          0.1725
+        ],
+        "tolerance": 0.08
+      },
+      {
+        "abs_dev": 0.0003499999999999892,
+        "closed_form": 0.225,
+        "mean_exploit_rate": 0.22535,
+        "per_seed": [
+          0.223,
+          0.2245,
+          0.232,
+          0.2385,
+          0.2215,
+          0.2245,
+          0.2145,
+          0.2125,
+          0.2365,
+          0.226
+        ],
+        "tolerance": 0.1
+      }
+    ]
+  }
+}
