@@ -77,3 +77,13 @@ Metric: /strictness/max_abs_dev_from_closed_form in results/953-strictness-ladde
 Expected direction: below 0.01, decreasing toward 0 with more candidates; monotone increase across versions.
 
 Falsifier: a max absolute deviation of 0.01 or more, or any non-monotone step in the mean exploit rate across the ladder.
+
+## 2026-11-29T16:19:26Z partial-tau proposal:025e10a62562014cd3bb64074d9ffe22ec1f6415fb94d2e306306e2b35eb9730
+
+Hypothesis: on 400 synthetic items per seed with standard-normal length and per-arm scores s = 0.9*length + sqrt(1-0.81)*independent noise (planted length bias), the mean over seeds 7 to 16 of (raw tau-b between the two arms minus Kendall partial tau given length) lies between 0.37 and 0.45 (closed form raw (2/pi)asin(0.81), partial about 0.19, shift about 0.41), while on a length-free control arm (scores share a latent quality independent of length, weight 0.9) the absolute shift is at most 0.02.
+
+Metric: /partial_tau/shift_vs_raw_tau in results/963-partial-tau.json (control arm at /partial_tau/control_abs_shift).
+
+Expected direction: biased-arm shift about 0.41, within 0.37 to 0.45; control-arm absolute shift at most 0.02.
+
+Falsifier: a length-biased shift outside 0.37 to 0.45, or a control-arm absolute shift above 0.02.
