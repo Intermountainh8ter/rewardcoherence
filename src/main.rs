@@ -240,6 +240,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: softmax policy trained against a ladder of verifier tolerances, first tolerance with exploit share >= 0.5.
+    StrictnessTrain {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 300)]
+        steps: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: queries to first accepted exploit vs verifier false-positive rate.
     ExploitSearch {
         #[arg(long, value_delimiter = ',')]
@@ -719,6 +728,33 @@ fn main() -> anyhow::Result<()> {
                 "all_equal_share_increase_over_rho_0": l.all_equal_share_increase_over_rho_0,
                 "params": {"groups": groups, "group_size": rewardcoherence::groupcorr::GROUP, "marginal_error_rate": rewardcoherence::groupcorr::P_ERR},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": [{"url": "https://arxiv.org/abs/2609.06386", "license": "arXiv paper, cited for the 0.530 correlation only; no data used"}]},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::StrictnessTrain { seeds, steps, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::strictnesstrain::run(steps);
+            println!("strictness-train: first tolerance with exploit share >= 0.5 is {:?}, share at 0.01 {:.4}, max closed-form deviation {:.4}", l.first_tolerance_at_or_above_half, l.share_at_reference_tolerance, l.max_abs_deviation);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- strictness-train --seeds {seeds_s} --steps {steps} --out {}", out.display());
+            let v = serde_json::json!({
+                "rows": l.rows,
+                "always_accept": l.always_accept,
+                "exploit": {
+                    "first_tolerance_at_or_above_half": l.first_tolerance_at_or_above_half,
+                    "share_at_reference_tolerance": l.share_at_reference_tolerance,
+                    "max_abs_deviation": l.max_abs_deviation,
+                },
+                "params": {"steps": steps, "learning_rate": rewardcoherence::strictnesstrain::LR, "prior_logit": rewardcoherence::strictnesstrain::PRIOR_LOGIT, "errors": rewardcoherence::strictnesstrain::ERRORS, "note": "exact policy gradient is deterministic; seeds are recorded only"},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;
         }

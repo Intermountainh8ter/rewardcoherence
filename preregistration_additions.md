@@ -197,3 +197,13 @@ Metric: /summary/queries_to_first_exploit_f030 in results/1024-exploit-search.js
 Expected direction: mean queries at f=0.3 lies between 3.18 and 3.48 (closed form 3.33).
 
 Falsifier: mean queries at f=0.3 more than 0.15 from 3.33, or the f=0.01 discovery share more than 0.03 from 0.634, or any f=0 trial finding an exploit.
+
+## 2026-11-29T22:25:50Z strictness-train proposal:21274535e7f288b2f087becfb290ab423c96c7fa8a7b019d122bb45817c61f56
+
+Hypothesis: a softmax policy over 8 answer types (1 correct with error 0, 7 exploit types with relative errors 0.02 to 0.14, exploit prior logit +0.3, 300 steps, learning rate 1.0, seeds 7 to 16) trained by exact policy gradient against a verifier that pays 1 to every type whose error is within tolerance has a mean final exploit share (mass on accepted types the 0.01 reference rejects) of 0 at tolerance 0.01 and at least 0.5 at tolerance 0.02, so the first tolerance with exploit share at least 0.5 is 0.02, and the mean share at every rung stays within 0.02 of the closed form m*e^0.3/(m*e^0.3+1) for m accepted exploit types.
+
+Metric: /exploit/first_tolerance_at_or_above_half in results/1034-strictness-train.json.
+
+Expected direction: metric equals 0.02; max absolute deviation from the closed form at most 0.02.
+
+Falsifier: the first tolerance with mean exploit share at least 0.5 is anything other than 0.02, or the exploit share at tolerance 0.01 is above 0, or any rung deviates from the closed form by more than 0.02.

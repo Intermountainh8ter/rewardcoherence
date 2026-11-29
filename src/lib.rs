@@ -29,6 +29,7 @@ pub mod sharedpattern;
 pub mod stepgap;
 pub mod targetedaudit;
 pub mod strictnessladder;
+pub mod strictnesstrain;
 pub mod verifierpair;
 
 use rand::SeedableRng;

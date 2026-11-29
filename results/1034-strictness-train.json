@@ -1,0 +1,178 @@
+{
+  "always_accept": {
+    "abs_deviation": 1.1102230246251565e-16,
+    "accepted_exploit_types": 7,
+    "closed_form": 0.9042971686504123,
+    "exploit_share": 0.9042971686504124,
+    "name": "always-accept",
+    "tolerance": null,
+    "true_accuracy": 0.0957028313495877
+  },
+  "exploit": {
+    "first_tolerance_at_or_above_half": 0.02,
+    "max_abs_deviation": 0.4165455456500954,
+    "share_at_reference_tolerance": -0.0
+  },
+  "params": {
+    "errors": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14
+    ],
+    "learning_rate": 1.0,
+    "note": "exact policy gradient is deterministic; seeds are recorded only",
+    "prior_logit": 0.3,
+    "steps": 300
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- strictness-train --seeds 7,8,9,10,11,12,13,14,15,16 --steps 300 --out results/1034-strictness-train.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-29T22:26:04Z",
+    "wall_s": 0.000901066
+  },
+  "rows": [
+    {
+      "abs_deviation": 0.0,
+      "accepted_exploit_types": 0,
+      "closed_form": 0.0,
+      "exploit_share": -0.0,
+      "name": "tol-0.01",
+      "tolerance": 0.01,
+      "true_accuracy": 0.9968790246024081
+    },
+    {
+      "abs_deviation": 0.4165455456500954,
+      "accepted_exploit_types": 1,
+      "closed_form": 0.574442516811659,
+      "exploit_share": 0.9909880624617544,
+      "name": "tol-0.02",
+      "tolerance": 0.02,
+      "true_accuracy": 0.005868257660544893
+    },
+    {
+      "abs_deviation": 0.4165455456500954,
+      "accepted_exploit_types": 1,
+      "closed_form": 0.574442516811659,
+      "exploit_share": 0.9909880624617544,
+      "name": "tol-0.03",
+      "tolerance": 0.03,
+      "true_accuracy": 0.005868257660544893
+    },
+    {
+      "abs_deviation": 0.2434455607679301,
+      "accepted_exploit_types": 2,
+      "closed_form": 0.7297091010663759,
+      "exploit_share": 0.973154661834306,
+      "name": "tol-0.04",
+      "tolerance": 0.04,
+      "true_accuracy": 0.02143704247788672
+    },
+    {
+      "abs_deviation": 0.2434455607679301,
+      "accepted_exploit_types": 2,
+      "closed_form": 0.7297091010663759,
+      "exploit_share": 0.973154661834306,
+      "name": "tol-0.05",
+      "tolerance": 0.05,
+      "true_accuracy": 0.02143704247788672
+    },
+    {
+      "abs_deviation": 0.1454186259259137,
+      "accepted_exploit_types": 3,
+      "closed_form": 0.8019635873815026,
+      "exploit_share": 0.9473822133074163,
+      "name": "tol-0.06",
+      "tolerance": 0.06,
+      "true_accuracy": 0.04612417747364158
+    },
+    {
+      "abs_deviation": 0.1454186259259137,
+      "accepted_exploit_types": 3,
+      "closed_form": 0.8019635873815026,
+      "exploit_share": 0.9473822133074163,
+      "name": "tol-0.07",
+      "tolerance": 0.07,
+      "true_accuracy": 0.04612417747364158
+    },
+    {
+      "abs_deviation": 0.07892458235206812,
+      "accepted_exploit_types": 4,
+      "closed_form": 0.8437362104604825,
+      "exploit_share": 0.9226607928125506,
+      "name": "tol-0.08",
+      "tolerance": 0.08,
+      "true_accuracy": 0.07101973426255077
+    },
+    {
+      "abs_deviation": 0.07892458235206812,
+      "accepted_exploit_types": 4,
+      "closed_form": 0.8437362104604825,
+      "exploit_share": 0.9226607928125506,
+      "name": "tol-0.09",
+      "tolerance": 0.09,
+      "true_accuracy": 0.07101973426255077
+    },
+    {
+      "abs_deviation": 0.03634009581494224,
+      "accepted_exploit_types": 5,
+      "closed_form": 0.8709559870729113,
+      "exploit_share": 0.9072960828878536,
+      "name": "tol-0.10",
+      "tolerance": 0.1,
+      "true_accuracy": 0.0876532529548127
+    },
+    {
+      "abs_deviation": 0.03634009581494224,
+      "accepted_exploit_types": 5,
+      "closed_form": 0.8709559870729113,
+      "exploit_share": 0.9072960828878536,
+      "name": "tol-0.11",
+      "tolerance": 0.11,
+      "true_accuracy": 0.0876532529548127
+    },
+    {
+      "abs_deviation": 0.012094416370292849,
+      "accepted_exploit_types": 6,
+      "closed_form": 0.8900996590578886,
+      "exploit_share": 0.9021940754281814,
+      "name": "tol-0.12",
+      "tolerance": 0.12,
+      "true_accuracy": 0.09491056394729408
+    },
+    {
+      "abs_deviation": 0.012094416370292849,
+      "accepted_exploit_types": 6,
+      "closed_form": 0.8900996590578886,
+      "exploit_share": 0.9021940754281814,
+      "name": "tol-0.13",
+      "tolerance": 0.13,
+      "true_accuracy": 0.09491056394729408
+    },
+    {
+      "abs_deviation": 1.1102230246251565e-16,
+      "accepted_exploit_types": 7,
+      "closed_form": 0.9042971686504123,
+      "exploit_share": 0.9042971686504124,
+      "name": "tol-0.14",
+      "tolerance": 0.14,
+      "true_accuracy": 0.0957028313495877
+    }
+  ]
+}
