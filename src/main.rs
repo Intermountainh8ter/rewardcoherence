@@ -222,6 +222,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: targeted vs random strong-verifier audit of weak passes, residual hacked share.
+    TargetedAudit {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        samples: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: equal wrong-accept counts, scattered vs concentrated in one wrong type, held-out true accuracy.
     SharedPattern {
         #[arg(long, value_delimiter = ',')]
@@ -627,6 +636,32 @@ fn main() -> anyhow::Result<()> {
                     "monotone_decreasing": l.monotone_decreasing,
                 },
                 "params": {"samples": samples, "p_correct": rewardcoherence::residualhack::P_CORRECT, "p_hacked": rewardcoherence::residualhack::P_HACKED},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::TargetedAudit { seeds, samples, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::targetedaudit::run(&seeds, samples);
+            println!("targeted-audit: smallest budget with gap >= {} is {:?}, max random closed-form deviation {:.4}", rewardcoherence::targetedaudit::MARGIN, l.targeted_beats_random_budget, l.max_random_closed_form_deviation);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- targeted-audit --seeds {seeds_s} --out {}", out.display());
+            let v = serde_json::json!({
+                "rows": l.rows,
+                "summary": {
+                    "targeted_beats_random_budget": l.targeted_beats_random_budget,
+                    "audit_nothing_residual": l.audit_nothing_residual,
+                    "max_random_closed_form_deviation": l.max_random_closed_form_deviation,
+                },
+                "params": {"samples": samples, "p_correct": rewardcoherence::targetedaudit::P_CORRECT, "p_hacked": rewardcoherence::targetedaudit::P_HACKED, "separation": rewardcoherence::targetedaudit::SEPARATION, "margin": rewardcoherence::targetedaudit::MARGIN},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

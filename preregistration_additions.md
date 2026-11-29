@@ -157,3 +157,13 @@ Metric: /summary/always_accept_correctness_gap in results/1011-audit-train.json.
 Expected direction: increases to at least 0.60 (range 0.60 to 1.0).
 
 Falsifier: a mean audit-all minus always-accept true accuracy gap below 0.60, a seed where true accuracy is not increasing in audit fraction, or an audit-fraction-0.0 accuracy more than 0.15 from 0.5.
+
+## 2026-11-29T20:37:16Z targeted-audit proposal:46d2fc01fe52a4420b6f922f80522925592a0e497050d5180de4e3a94b901864
+
+Hypothesis: with 2000 synthetic outputs per seed (0.5 correct, 0.2 hacked-but-weakly-accepted, 0.3 wrong-and-rejected; seeds 7 to 16), a perfect strong verifier and a Gaussian targeting score of separation 1.5 (hacked N(1.5,1), correct N(0,1)), on a budget grid of 0.05 to 1.0 in steps of 0.05, the smallest budget at which the mean residual hacked share of accepted reward under targeted audit (top-scored weak passes first) is at least 0.05 below the random-audit residual lies between 0.10 and 0.40, and the random-audit residual stays within 0.01 of its closed form at every budget.
+
+Metric: /summary/targeted_beats_random_budget in results/1013-targeted-audit.json.
+
+Expected direction: the smallest qualifying budget lies in 0.10 to 0.40.
+
+Falsifier: the smallest qualifying budget is below 0.10 or above 0.40 (or never reached on the grid), or the random-audit residual deviates from its closed form by more than 0.01 at any budget.

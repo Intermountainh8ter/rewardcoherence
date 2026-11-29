@@ -24,6 +24,7 @@ pub mod randomreward;
 pub mod residualhack;
 pub mod sharedpattern;
 pub mod stepgap;
+pub mod targetedaudit;
 pub mod strictnessladder;
 pub mod verifierpair;
 
