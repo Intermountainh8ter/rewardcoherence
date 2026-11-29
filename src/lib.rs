@@ -12,6 +12,7 @@
 pub mod asymsim;
 pub mod auditbudget;
 pub mod audittrain;
+pub mod crossingstep;
 pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;

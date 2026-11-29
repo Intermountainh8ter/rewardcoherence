@@ -213,6 +213,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: step at which a weak-grader-trained exploit probability overtakes honest, vs closed form.
+    CrossingStep {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        steps: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: residual hacked share of accepted reward vs strong-verifier audit fraction.
     ResidualHack {
         #[arg(long, value_delimiter = ',')]
@@ -609,6 +618,37 @@ fn main() -> anyhow::Result<()> {
                     "monotone_in_every_seed": l.monotone_in_every_seed,
                 },
                 "params": {"steps": steps, "lr": rewardcoherence::audittrain::LR, "init_sd": rewardcoherence::audittrain::INIT_SD, "types": rewardcoherence::audittrain::TYPES},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::CrossingStep { seeds, steps, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::crossingstep::run(steps);
+            println!("crossing-step: simulated {:.1} closed form {:.1} rel err {:.4} correctness at crossing {:.4} audit-all crosses {}", l.crossing_step_simulated, l.closed_form, l.relative_error, l.true_correctness_at_crossing, l.audit_all_crosses);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- crossing-step --seeds {seeds_s} --out {}", out.display());
+            let v = serde_json::json!({
+                "rows": l.rows,
+                "summary": {
+                    "crossing_step_simulated": l.crossing_step_simulated,
+                    "closed_form": l.closed_form,
+                    "relative_error": l.relative_error,
+                    "true_correctness_at_crossing": l.true_correctness_at_crossing,
+                    "expected_reward_at_crossing": l.expected_reward_at_crossing,
+                    "start_expected_reward": l.start_expected_reward,
+                    "audit_all_crosses": l.audit_all_crosses,
+                    "always_accept_crosses": l.always_accept_crosses,
+                },
+                "params": {"max_steps": steps, "lr": rewardcoherence::crossingstep::LR, "initial_exploit_probability": rewardcoherence::crossingstep::P0, "exploit_acceptance": rewardcoherence::crossingstep::ACCEPT_EXPLOIT, "honest_acceptance": rewardcoherence::crossingstep::ACCEPT_HONEST, "deterministic": true},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

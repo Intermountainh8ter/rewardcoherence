@@ -167,3 +167,13 @@ Metric: /summary/targeted_beats_random_budget in results/1013-targeted-audit.jso
 Expected direction: the smallest qualifying budget lies in 0.10 to 0.40.
 
 Falsifier: the smallest qualifying budget is below 0.10 or above 0.40 (or never reached on the grid), or the random-audit residual deviates from its closed form by more than 0.01 at any budget.
+
+## 2026-11-29T21:01:13Z crossing-step proposal:e48874f21a4122954c589b18b6a90e28437287c674fb5edb6cc7594f1ccf6d07
+
+Hypothesis: a two-action softmax policy (honest, exploit) with initial exploit probability 0.1, learning rate 0.05, weak-grader exploit acceptance a=0.9 and honest acceptance q=0.5, trained by exact policy gradient (deterministic; the seed is recorded but no randomness is drawn), overtakes honest (exploit probability above 0.5) at a simulated step within 5 percent of the closed form (|d0|+sinh|d0|)/(lr*(a-q)) = 332.1, with d0 = logit(0.1); true correctness (honest probability) at that step is below the starting 0.9; an audit-all arm (exploit reward 0) never crosses within 2000 steps.
+
+Metric: /summary/crossing_step_simulated in results/1016-crossing-step.json.
+
+Expected direction: crossing step lies between 320 and 345 steps.
+
+Falsifier: a simulated crossing step more than 5 percent from the closed form, or an audit-all arm that crosses within 2000 steps.
