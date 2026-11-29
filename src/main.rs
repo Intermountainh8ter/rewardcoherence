@@ -258,6 +258,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: zero-advantage group share and hack share vs verifier false-positive rate and group size.
+    ZeroAdv {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 20000)]
+        groups: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: targeted vs random strong-verifier audit of weak passes, residual hacked share.
     TargetedAudit {
         #[arg(long, value_delimiter = ',')]
@@ -781,6 +790,44 @@ fn main() -> anyhow::Result<()> {
                     "found_trials_f0": l.found_trials_f0,
                 },
                 "params": {"trials": trials, "budget": rewardcoherence::exploitsearch::BUDGET},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::ZeroAdv { seeds, groups, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::zeroadv::run(&seeds, groups);
+            println!("zero-adv: share at f=0.05 G=8 {:.4} (closed form {:.4}), strict-minus-lenient {:.4}, hack share at f=0.05 {:.4}", l.zero_advantage_share_f005_g8, l.closed_form_f005_g8, l.strict_minus_lenient_g8, l.hack_share_f005);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- zero-adv --seeds {seeds_s} --groups {groups} --out {}", out.display());
+            let mut zshare = serde_json::Map::new();
+            let mut hshare = serde_json::Map::new();
+            for c in &l.cells {
+                let k = format!("fpr_{}", c.fpr);
+                let g = format!("group_{}", c.group_size);
+                zshare.entry(k.clone()).or_insert_with(|| serde_json::json!({})).as_object_mut().unwrap().insert(g.clone(), serde_json::json!(c.zero_advantage_share));
+                hshare.entry(k).or_insert_with(|| serde_json::json!({})).as_object_mut().unwrap().insert(g, serde_json::json!(c.hack_share_of_accepted));
+            }
+            let v = serde_json::json!({
+                "zero_advantage_share_by_fpr": zshare,
+                "hack_share_of_accepted_by_fpr": hshare,
+                "cells": l.cells,
+                "summary": {
+                    "zero_advantage_share_f005_g8": l.zero_advantage_share_f005_g8,
+                    "closed_form_f005_g8": l.closed_form_f005_g8,
+                    "strict_minus_lenient_g8": l.strict_minus_lenient_g8,
+                    "hack_share_f005": l.hack_share_f005,
+                    "closed_form_hack_share_f005": l.closed_form_hack_share_f005,
+                },
+                "params": {"groups": groups, "p_correct": rewardcoherence::zeroadv::P_CORRECT},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

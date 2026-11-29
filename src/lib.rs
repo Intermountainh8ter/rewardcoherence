@@ -31,6 +31,7 @@ pub mod targetedaudit;
 pub mod strictnessladder;
 pub mod strictnesstrain;
 pub mod verifierpair;
+pub mod zeroadv;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

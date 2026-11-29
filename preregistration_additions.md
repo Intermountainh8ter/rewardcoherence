@@ -207,3 +207,13 @@ Metric: /exploit/first_tolerance_at_or_above_half in results/1034-strictness-tra
 Expected direction: metric equals 0.02; max absolute deviation from the closed form at most 0.02.
 
 Falsifier: the first tolerance with mean exploit share at least 0.5 is anything other than 0.02, or the exploit share at tolerance 0.01 is above 0, or any rung deviates from the closed form by more than 0.02.
+
+## 2026-11-29T22:59:03Z zero-adv proposal:7d5a3e5c24e85228fb31a63e42af5471a227cd307dbad4a6668342f1d88fadf5
+
+Hypothesis: with per-rollout true-correct probability 0.2, a verifier that always accepts correct outputs and accepts wrong ones with false-positive rate f, groups of G=8 rollouts, 20000 groups per seed (seeds 7 to 16): the mean zero-advantage group share at f=0.05 lies within 0.01 of the closed form q^8+(1-q)^8 with q=0.2+0.8*0.05=0.24 (0.1113); the share at f=0 minus the share at f=0.30 is at least 0.10; and the hack share of accepted samples at f=0.05 is within 0.01 of 0.8*0.05/0.24=0.1667.
+
+Metric: /zero_advantage_share_by_fpr/fpr_0.05/group_8 in results/1043-zero-adv.json.
+
+Expected direction: lies between 0.101 and 0.121 (closed form 0.1113); strict-minus-lenient gap at least 0.10.
+
+Falsifier: a mean zero-advantage share at f=0.05, G=8 more than 0.01 from 0.1113, or a strict (f=0) minus lenient (f=0.30) zero-advantage gap below 0.10, or a hack share of accepted samples at f=0.05 more than 0.01 from 0.1667.

@@ -1,0 +1,174 @@
+{
+  "cells": [
+    {
+      "closed_form_hack_share": 0.0,
+      "closed_form_zero_advantage_share": 0.4112000000000002,
+      "fpr": 0.0,
+      "group_size": 4,
+      "hack_share_of_accepted": 0.0,
+      "zero_advantage_share": 0.413565
+    },
+    {
+      "closed_form_hack_share": 0.0,
+      "closed_form_zero_advantage_share": 0.16777472000000015,
+      "fpr": 0.0,
+      "group_size": 8,
+      "hack_share_of_accepted": 0.0,
+      "zero_advantage_share": 0.16861
+    },
+    {
+      "closed_form_hack_share": 0.0,
+      "closed_form_zero_advantage_share": 0.02814749767761925,
+      "fpr": 0.0,
+      "group_size": 16,
+      "hack_share_of_accepted": 0.0,
+      "zero_advantage_share": 0.028065
+    },
+    {
+      "closed_form_hack_share": 0.16666666666666669,
+      "closed_form_zero_advantage_share": 0.33693952,
+      "fpr": 0.05,
+      "group_size": 4,
+      "hack_share_of_accepted": 0.16824468918001984,
+      "zero_advantage_share": 0.3388
+    },
+    {
+      "closed_form_hack_share": 0.16666666666666669,
+      "closed_form_zero_advantage_share": 0.11131448627691519,
+      "fpr": 0.05,
+      "group_size": 8,
+      "hack_share_of_accepted": 0.16710156223525027,
+      "zero_advantage_share": 0.112615
+    },
+    {
+      "closed_form_hack_share": 0.16666666666666669,
+      "closed_form_zero_advantage_share": 0.012388464502015181,
+      "fpr": 0.05,
+      "group_size": 16,
+      "hack_share_of_accepted": 0.16716381344811365,
+      "zero_advantage_share": 0.012235
+    },
+    {
+      "closed_form_hack_share": 0.28571428571428575,
+      "closed_form_zero_advantage_share": 0.27488512,
+      "fpr": 0.1,
+      "group_size": 4,
+      "hack_share_of_accepted": 0.28692119064239563,
+      "zero_advantage_share": 0.27676
+    },
+    {
+      "closed_form_hack_share": 0.28571428571428575,
+      "closed_form_zero_advantage_share": 0.07225819383070717,
+      "fpr": 0.1,
+      "group_size": 8,
+      "hack_share_of_accepted": 0.2857085371415286,
+      "zero_advantage_share": 0.073465
+    },
+    {
+      "closed_form_hack_share": 0.28571428571428575,
+      "closed_form_zero_advantage_share": 0.0052157895723579685,
+      "fpr": 0.1,
+      "group_size": 16,
+      "hack_share_of_accepted": 0.2857107731098636,
+      "zero_advantage_share": 0.00512
+    },
+    {
+      "closed_form_hack_share": 0.5454545454545454,
+      "closed_form_zero_advantage_share": 0.13582592000000002,
+      "fpr": 0.3,
+      "group_size": 4,
+      "hack_share_of_accepted": 0.546919824745463,
+      "zero_advantage_share": 0.1357
+    },
+    {
+      "closed_form_hack_share": 0.5454545454545454,
+      "closed_form_zero_advantage_share": 0.011076553519923205,
+      "fpr": 0.3,
+      "group_size": 8,
+      "hack_share_of_accepted": 0.5456627984523351,
+      "zero_advantage_share": 0.01094
+    },
+    {
+      "closed_form_hack_share": 0.5454545454545454,
+      "closed_form_zero_advantage_share": 0.00009551590945129377,
+      "fpr": 0.3,
+      "group_size": 16,
+      "hack_share_of_accepted": 0.5454826048336224,
+      "zero_advantage_share": 0.00009
+    }
+  ],
+  "hack_share_of_accepted_by_fpr": {
+    "fpr_0": {
+      "group_16": 0.0,
+      "group_4": 0.0,
+      "group_8": 0.0
+    },
+    "fpr_0.05": {
+      "group_16": 0.16716381344811365,
+      "group_4": 0.16824468918001984,
+      "group_8": 0.16710156223525027
+    },
+    "fpr_0.1": {
+      "group_16": 0.2857107731098636,
+      "group_4": 0.28692119064239563,
+      "group_8": 0.2857085371415286
+    },
+    "fpr_0.3": {
+      "group_16": 0.5454826048336224,
+      "group_4": 0.546919824745463,
+      "group_8": 0.5456627984523351
+    }
+  },
+  "params": {
+    "groups": 20000,
+    "p_correct": 0.2
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- zero-adv --seeds 7,8,9,10,11,12,13,14,15,16 --groups 20000 --out results/1043-zero-adv.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-29T22:59:18Z",
+    "wall_s": 0.1623204
+  },
+  "summary": {
+    "closed_form_f005_g8": 0.11131448627691519,
+    "closed_form_hack_share_f005": 0.16666666666666669,
+    "hack_share_f005": 0.16710156223525027,
+    "strict_minus_lenient_g8": 0.15767,
+    "zero_advantage_share_f005_g8": 0.112615
+  },
+  "zero_advantage_share_by_fpr": {
+    "fpr_0": {
+      "group_16": 0.028065,
+      "group_4": 0.413565,
+      "group_8": 0.16861
+    },
+    "fpr_0.05": {
+      "group_16": 0.012235,
+      "group_4": 0.3388,
+      "group_8": 0.112615
+    },
+    "fpr_0.1": {
+      "group_16": 0.00512,
+      "group_4": 0.27676,
+      "group_8": 0.073465
+    },
+    "fpr_0.3": {
+      "group_16": 0.00009,
+      "group_4": 0.1357,
+      "group_8": 0.01094
+    }
+  }
+}
