@@ -17,6 +17,7 @@ pub mod cyclesim;
 pub mod degensim;
 pub mod fprsweep;
 pub mod exploitsearch;
+pub mod freshexploit;
 pub mod gradergap;
 pub mod groupcorr;
 pub mod leakaudit;

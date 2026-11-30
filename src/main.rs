@@ -287,6 +287,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: fresh-exploit false-positive rate against the share of exploit classes patched.
+    FreshExploit {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        classes: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: collapse fraction of exact-policy-gradient training vs systematic verifier false-positive rate.
     PhaseSweep {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -883,6 +892,41 @@ fn main() -> anyhow::Result<()> {
                 "mean_zero_adv_share": o.mean_zero_adv_share,
                 "rows": o.rows,
                 "params": {"tasks_per_seed": tasks, "groups_per_task": groups, "group_size": rewardcoherence::leakaudit::GROUP, "p_correct": rewardcoherence::leakaudit::P_CORRECT, "max_leak": rewardcoherence::leakaudit::MAX_LEAK, "audit_sd": rewardcoherence::leakaudit::AUDIT_SD},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::FreshExploit { seeds, classes, out } => {
+            let started = std::time::Instant::now();
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let o = rewardcoherence::freshexploit::run(&seeds, classes);
+            println!("fresh-exploit: fresh rate at p=0 {:.4}, p=1 {:.4}, known rate at p=1 {:.4}", o.mean_fresh_rate[0], o.mean_fresh_rate[4], o.mean_known_rate[4]);
+            let cmd = format!("cargo run --locked -q --release -- fresh-exploit --out {}", out.display());
+            let key = |p: f64| format!("p_{p:.2}").replace("p_1.00", "p_1.0").replace("p_0.00", "p_0.0");
+            let mut fresh = serde_json::Map::new();
+            let mut known = serde_json::Map::new();
+            let mut closed = serde_json::Map::new();
+            for (i, &p) in rewardcoherence::freshexploit::SHARES.iter().enumerate() {
+                fresh.insert(key(p), serde_json::json!(o.mean_fresh_rate[i]));
+                known.insert(key(p), serde_json::json!(o.mean_known_rate[i]));
+                closed.insert(key(p), serde_json::json!(rewardcoherence::freshexploit::closed_form_fresh(p)));
+            }
+            let v = serde_json::json!({
+                "patch_sweep": {
+                    "fresh_exploit_rate": fresh,
+                    "known_class_rate": known,
+                    "closed_form_fresh_rate": closed,
+                    "gap_fresh_minus_known_p_1.0": o.mean_fresh_rate[4] - o.mean_known_rate[4],
+                    "seed_mean_ladder_nonincreasing": o.seed_mean_ladder_nonincreasing,
+                },
+                "rows": o.rows,
+                "params": {"classes_per_seed": classes, "patched_rate": rewardcoherence::freshexploit::PATCHED_RATE, "generalisation": rewardcoherence::freshexploit::GEN, "base_distribution": "Beta(2,8)"},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

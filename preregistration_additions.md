@@ -247,3 +247,13 @@ Metric: /spearman/audit_vs_zero_adv_share in results/1054-leak-audit.json.
 Expected direction: negative, between -0.7 and -0.2; Spearman with FP mass at least 0.75.
 
 Falsifier: mean Spearman of audit vs zero-advantage share outside [-0.7, -0.2], or Spearman of audit vs FP mass below 0.75, or the gap between the two absolute values below 0.3.
+
+## 2026-11-30T01:11:01Z fresh-exploit proposal:9ccb2d87925227f6e5aec57679a9bb66c4e8d34732071f2425a2c053b47ea28d
+
+Hypothesis: with 200 exploit classes per seed (seeds 7 to 16), each class having an unpatched verifier false-positive rate drawn from Beta(2,8) (mean 0.2), a patch on a known class cuts its rate to 0.02, and a patch generalising to a fresh class with strength g=0.3 (fresh rate = base*(1-g*p) at patched share p), the mean fresh-exploit false-positive rate at p=1.0 is within 0.02 of the closed form 0.14 and at least 0.05 above the known-class rate 0.02, while at p=0 it is within 0.02 of 0.20; the rate is nonincreasing in p across p in 0, 0.25, 0.5, 0.75, 1.0.
+
+Metric: /patch_sweep/fresh_exploit_rate/p_1.0 in results/1059-fresh-exploit.json.
+
+Expected direction: lies between 0.12 and 0.16 (closed form 0.14), above the known-class rate of 0.02.
+
+Falsifier: mean fresh rate at p=1.0 outside 0.12 to 0.16, or the gap to the known-class rate below 0.05, or the p=0 rate more than 0.02 from 0.20, or the seed-averaged ladder rising between adjacent p values.
