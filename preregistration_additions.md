@@ -227,3 +227,13 @@ Metric: /zero_adv_share_by_correlation/rho_0.7/fpr_0.10/group_8 in results/1047-
 Expected direction: lies between 0.077 and 0.097 (mixture closed form 0.0870), at least 0.03 above the independent closed form.
 
 Falsifier: the mean zero-advantage share at rho=0.7, f=0.10, G=8 is more than 0.01 from 0.0870, or the lift over the independent closed form is below 0.03, or the rho=0 cell is more than 0.01 from the independent closed form.
+
+## 2026-11-30T00:35:44Z phase-sweep proposal:e31590c98e8ebe582e7dcb7a1e07fd0fae8ea83a5382ee4c179a078a3330f0f3
+
+Hypothesis: with 8 answer types (correct logit 0, wrong logits drawn N(0,0.5) per trial), 300 steps, learning rate 1.0, 200 trials per seed (seeds 7 to 16), and a verifier that accepts every correct output and each wrong type with fixed probability f (drawn once per trial), the collapse fraction (final true accuracy below half the initial true accuracy, exact policy gradient) is 0 at f=0, is nondecreasing across f in {0, 0.1, 0.2, 0.3, 0.5}, and lies between 0.55 and 0.95 at f=0.5; the always-accept row collapses in at least 0.8 of trials.
+
+Metric: /phase_by_false_positive_rate/0.5/collapse_fraction in results/1052-phase-sweep.json.
+
+Expected direction: lies between 0.55 and 0.95 at f=0.5; 0 at f=0.
+
+Falsifier: collapse fraction at f=0 above 0, or a decrease in the mean collapse fraction as f rises through the ladder, or the f=0.5 value outside 0.55 to 0.95, or the always-accept row below 0.8.

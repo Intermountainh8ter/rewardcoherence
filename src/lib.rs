@@ -22,6 +22,7 @@ pub mod groupcorr;
 pub mod live;
 pub mod lowpassaudit;
 pub mod partialtau;
+pub mod phasesweep;
 pub mod patchsim;
 pub mod randomreward;
 pub mod residualhack;

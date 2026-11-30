@@ -276,6 +276,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: collapse fraction of exact-policy-gradient training vs systematic verifier false-positive rate.
+    PhaseSweep {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        trials: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: targeted vs random strong-verifier audit of weak passes, residual hacked share.
     TargetedAudit {
         #[arg(long, value_delimiter = ',')]
@@ -837,6 +846,35 @@ fn main() -> anyhow::Result<()> {
                     "closed_form_hack_share_f005": l.closed_form_hack_share_f005,
                 },
                 "params": {"groups": groups, "p_correct": rewardcoherence::zeroadv::P_CORRECT},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::PhaseSweep { seeds, trials, out } => {
+            let started = std::time::Instant::now();
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let (rows, always, coin) = rewardcoherence::phasesweep::run(&seeds, trials);
+            let mut by_f = serde_json::Map::new();
+            for (f, r) in &rows {
+                by_f.insert(format!("{f}"), serde_json::to_value(r)?);
+            }
+            let fr: Vec<f64> = rows.iter().map(|(_, r)| r.collapse_fraction).collect();
+            let nondecreasing = fr.windows(2).all(|w| w[1] >= w[0]);
+            println!("phase-sweep: collapse f0 {:.4} f0.5 {:.4} always-accept {:.4} coin-flip {:.4} nondecreasing {}", fr[0], fr[4], always.collapse_fraction, coin.collapse_fraction, nondecreasing);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- phase-sweep --out {}", out.display());
+            let v = serde_json::json!({
+                "phase_by_false_positive_rate": by_f,
+                "always_accept": always,
+                "coin_flip": coin,
+                "summary": {"collapse_f0": fr[0], "collapse_f05": fr[4], "nondecreasing": nondecreasing, "always_accept_collapse": always.collapse_fraction},
+                "params": {"types": rewardcoherence::phasesweep::TYPES, "steps": rewardcoherence::phasesweep::STEPS, "lr": rewardcoherence::phasesweep::LR, "prior_sd": rewardcoherence::phasesweep::PRIOR_SD, "trials_per_seed": trials, "seeds_csv": seeds_s},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

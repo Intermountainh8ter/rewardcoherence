@@ -1,0 +1,79 @@
+{
+  "always_accept": {
+    "collapse_fraction": 0.0,
+    "label": "always_accept",
+    "mean_final_accuracy": 0.11601593471809474,
+    "mean_initial_accuracy": 0.11601593471809474
+  },
+  "coin_flip": {
+    "collapse_fraction": 0.0,
+    "label": "coin_flip",
+    "mean_final_accuracy": 0.11601593471809474,
+    "mean_initial_accuracy": 0.11601593471809474
+  },
+  "params": {
+    "lr": 1.0,
+    "prior_sd": 0.5,
+    "seeds_csv": "7,8,9,10,11,12,13,14,15,16",
+    "steps": 300,
+    "trials_per_seed": 200,
+    "types": 8
+  },
+  "phase_by_false_positive_rate": {
+    "0": {
+      "collapse_fraction": 0.0,
+      "label": "f_0",
+      "mean_final_accuracy": 0.9969175385171513,
+      "mean_initial_accuracy": 0.11601593471809474
+    },
+    "0.1": {
+      "collapse_fraction": 0.262,
+      "label": "f_0.1",
+      "mean_final_accuracy": 0.7070389296784709,
+      "mean_initial_accuracy": 0.11601593471809474
+    },
+    "0.2": {
+      "collapse_fraction": 0.4425,
+      "label": "f_0.2",
+      "mean_final_accuracy": 0.4911108640508927,
+      "mean_initial_accuracy": 0.11601593471809474
+    },
+    "0.3": {
+      "collapse_fraction": 0.599,
+      "label": "f_0.3",
+      "mean_final_accuracy": 0.30677750293311007,
+      "mean_initial_accuracy": 0.11601593471809474
+    },
+    "0.5": {
+      "collapse_fraction": 0.581,
+      "label": "f_0.5",
+      "mean_final_accuracy": 0.17098029387827451,
+      "mean_initial_accuracy": 0.11601593471809474
+    }
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- phase-sweep --out results/1052-phase-sweep.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-30T00:36:00Z",
+    "wall_s": 0.422185706
+  },
+  "summary": {
+    "always_accept_collapse": 0.0,
+    "collapse_f0": 0.0,
+    "collapse_f05": 0.581,
+    "nondecreasing": false
+  }
+}
