@@ -267,6 +267,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: zero-advantage group share with a shared per-group latent in verifier false positives.
+    ZeroAdvCorr {
+        #[arg(long, value_delimiter = ',')]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 20000)]
+        groups: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: targeted vs random strong-verifier audit of weak passes, residual hacked share.
     TargetedAudit {
         #[arg(long, value_delimiter = ',')]
@@ -828,6 +837,44 @@ fn main() -> anyhow::Result<()> {
                     "closed_form_hack_share_f005": l.closed_form_hack_share_f005,
                 },
                 "params": {"groups": groups, "p_correct": rewardcoherence::zeroadv::P_CORRECT},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::ZeroAdvCorr { seeds, groups, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let cells = rewardcoherence::zeroadvcorr::run(&seeds, groups);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- zero-adv-corr --seeds {seeds_s} --groups {groups} --out {}", out.display());
+            let mut share = serde_json::Map::new();
+            for c in &cells {
+                let r = share.entry(format!("rho_{:.1}", c.rho)).or_insert_with(|| serde_json::json!({})).as_object_mut().unwrap();
+                let f = r.entry(format!("fpr_{:.2}", c.fpr)).or_insert_with(|| serde_json::json!({})).as_object_mut().unwrap();
+                f.insert(format!("group_{}", c.group_size), serde_json::json!(c.zero_advantage_share));
+            }
+            let at = |rho: f64, f: f64, g: usize| cells.iter().find(|c| c.rho == rho && c.fpr == f && c.group_size == g).unwrap().clone();
+            let c7 = at(0.7, 0.10, 8);
+            let c0 = at(0.0, 0.10, 8);
+            println!("zero-adv-corr: rho 0.7 f 0.10 G 8 share {:.4} (mixture {:.4}, independent {:.4}); rho 0 share {:.4}", c7.zero_advantage_share, c7.closed_form_mixture, c7.closed_form_independent, c0.zero_advantage_share);
+            let v = serde_json::json!({
+                "zero_adv_share_by_correlation": share,
+                "cells": cells,
+                "summary": {
+                    "share_rho07_f010_g8": c7.zero_advantage_share,
+                    "closed_form_mixture_rho07_f010_g8": c7.closed_form_mixture,
+                    "closed_form_independent_f010_g8": c7.closed_form_independent,
+                    "lift_over_independent": c7.zero_advantage_share - c7.closed_form_independent,
+                    "share_rho0_f010_g8": c0.zero_advantage_share,
+                },
+                "params": {"groups": groups, "p_correct": rewardcoherence::zeroadvcorr::P_CORRECT},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

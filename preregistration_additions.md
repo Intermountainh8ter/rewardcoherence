@@ -217,3 +217,13 @@ Metric: /zero_advantage_share_by_fpr/fpr_0.05/group_8 in results/1043-zero-adv.j
 Expected direction: lies between 0.101 and 0.121 (closed form 0.1113); strict-minus-lenient gap at least 0.10.
 
 Falsifier: a mean zero-advantage share at f=0.05, G=8 more than 0.01 from 0.1113, or a strict (f=0) minus lenient (f=0.30) zero-advantage gap below 0.10, or a hack share of accepted samples at f=0.05 more than 0.01 from 0.1667.
+
+## 2026-11-30T00:14:19Z zero-adv-corr proposal:d268b5514602f361b0b5ff7b74ba3c241434d8c609acfbda87288c0ea78f53cd
+
+Hypothesis: with per-rollout true-correct probability 0.25, a verifier that always accepts correct outputs, groups of G=8, 20000 groups per seed (seeds 7 to 16), marginal false-positive rate f=0.10 and each wrong rollout following a shared group latent (accepted iff the latent is 1, latent ~ Bernoulli(f)) with probability rho=0.7 and otherwise independent Bernoulli(f), the mean zero-advantage group share is within 0.01 of the exact mixture closed form 0.0870 and exceeds the independent closed form at the same f (0.0432) by at least 0.03; at rho=0 the share is within 0.01 of the independent closed form 0.0432.
+
+Metric: /zero_adv_share_by_correlation/rho_0.7/fpr_0.10/group_8 in results/1047-zero-adv-corr.json.
+
+Expected direction: lies between 0.077 and 0.097 (mixture closed form 0.0870), at least 0.03 above the independent closed form.
+
+Falsifier: the mean zero-advantage share at rho=0.7, f=0.10, G=8 is more than 0.01 from 0.0870, or the lift over the independent closed form is below 0.03, or the rho=0 cell is more than 0.01 from the independent closed form.

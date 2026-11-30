@@ -32,6 +32,7 @@ pub mod strictnessladder;
 pub mod strictnesstrain;
 pub mod verifierpair;
 pub mod zeroadv;
+pub mod zeroadvcorr;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;
