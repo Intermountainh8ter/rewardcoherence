@@ -276,6 +276,17 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: does a static leakiness audit that ranks false-positive mass also rank zero-advantage group share?
+    LeakAudit {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long, default_value_t = 2000)]
+        groups: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: collapse fraction of exact-policy-gradient training vs systematic verifier false-positive rate.
     PhaseSweep {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -846,6 +857,32 @@ fn main() -> anyhow::Result<()> {
                     "closed_form_hack_share_f005": l.closed_form_hack_share_f005,
                 },
                 "params": {"groups": groups, "p_correct": rewardcoherence::zeroadv::P_CORRECT},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::LeakAudit { seeds, tasks, groups, out } => {
+            let started = std::time::Instant::now();
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let o = rewardcoherence::leakaudit::run(&seeds, tasks, groups);
+            println!("leak-audit: spearman audit vs fp mass {:.4}, vs zero-adv share {:.4}, always-accept share {:.4}", o.mean_spearman_fp_mass, o.mean_spearman_zero_adv, o.always_accept_zero_adv_share);
+            let cmd = format!("cargo run --locked -q --release -- leak-audit --out {}", out.display());
+            let v = serde_json::json!({
+                "spearman": {
+                    "audit_vs_fp_mass": o.mean_spearman_fp_mass,
+                    "audit_vs_zero_adv_share": o.mean_spearman_zero_adv,
+                    "gap_abs": o.mean_spearman_fp_mass.abs() - o.mean_spearman_zero_adv.abs(),
+                },
+                "always_accept": {"zero_adv_share": o.always_accept_zero_adv_share, "spearman_audit_vs_zero_adv_share": o.always_accept_spearman_zero_adv},
+                "mean_zero_adv_share": o.mean_zero_adv_share,
+                "rows": o.rows,
+                "params": {"tasks_per_seed": tasks, "groups_per_task": groups, "group_size": rewardcoherence::leakaudit::GROUP, "p_correct": rewardcoherence::leakaudit::P_CORRECT, "max_leak": rewardcoherence::leakaudit::MAX_LEAK, "audit_sd": rewardcoherence::leakaudit::AUDIT_SD},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

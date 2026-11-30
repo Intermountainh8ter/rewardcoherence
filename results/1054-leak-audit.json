@@ -1,0 +1,91 @@
+{
+  "always_accept": {
+    "spearman_audit_vs_zero_adv_share": 0.0,
+    "zero_adv_share": 1.0
+  },
+  "mean_zero_adv_share": 0.026503749999999993,
+  "params": {
+    "audit_sd": 0.1,
+    "group_size": 8,
+    "groups_per_task": 2000,
+    "max_leak": 0.5,
+    "p_correct": 0.25,
+    "tasks_per_seed": 200
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- leak-audit --out results/1054-leak-audit.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-11-30T00:49:27Z",
+    "wall_s": 0.270923722
+  },
+  "rows": [
+    {
+      "seed": 7,
+      "spearman_audit_vs_fp_mass": 0.8328133203330084,
+      "spearman_audit_vs_zero_adv_share": -0.6174508762382981
+    },
+    {
+      "seed": 8,
+      "spearman_audit_vs_fp_mass": 0.8122028050701268,
+      "spearman_audit_vs_zero_adv_share": -0.48699297662597435
+    },
+    {
+      "seed": 9,
+      "spearman_audit_vs_fp_mass": 0.7801605040126003,
+      "spearman_audit_vs_zero_adv_share": -0.5455843793450099
+    },
+    {
+      "seed": 10,
+      "spearman_audit_vs_fp_mass": 0.8332813320333008,
+      "spearman_audit_vs_zero_adv_share": -0.6000360977627761
+    },
+    {
+      "seed": 11,
+      "spearman_audit_vs_fp_mass": 0.8741048526213155,
+      "spearman_audit_vs_zero_adv_share": -0.641467112316832
+    },
+    {
+      "seed": 12,
+      "spearman_audit_vs_fp_mass": 0.8283072076801921,
+      "spearman_audit_vs_zero_adv_share": -0.5911480990009574
+    },
+    {
+      "seed": 13,
+      "spearman_audit_vs_fp_mass": 0.8027285682142054,
+      "spearman_audit_vs_zero_adv_share": -0.5831272312582029
+    },
+    {
+      "seed": 14,
+      "spearman_audit_vs_fp_mass": 0.8171379284482112,
+      "spearman_audit_vs_zero_adv_share": -0.5421112022396989
+    },
+    {
+      "seed": 15,
+      "spearman_audit_vs_fp_mass": 0.8430345758643966,
+      "spearman_audit_vs_zero_adv_share": -0.6394472117824057
+    },
+    {
+      "seed": 16,
+      "spearman_audit_vs_fp_mass": 0.8090242256056401,
+      "spearman_audit_vs_zero_adv_share": -0.6160824876619366
+    }
+  ],
+  "spearman": {
+    "audit_vs_fp_mass": 0.8232795319882997,
+    "audit_vs_zero_adv_share": -0.5863447674232092,
+    "gap_abs": 0.23693476456509055
+  }
+}

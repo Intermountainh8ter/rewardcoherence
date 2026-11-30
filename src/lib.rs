@@ -19,6 +19,7 @@ pub mod fprsweep;
 pub mod exploitsearch;
 pub mod gradergap;
 pub mod groupcorr;
+pub mod leakaudit;
 pub mod live;
 pub mod lowpassaudit;
 pub mod partialtau;

@@ -237,3 +237,13 @@ Metric: /phase_by_false_positive_rate/0.5/collapse_fraction in results/1052-phas
 Expected direction: lies between 0.55 and 0.95 at f=0.5; 0 at f=0.
 
 Falsifier: collapse fraction at f=0 above 0, or a decrease in the mean collapse fraction as f rises through the ladder, or the f=0.5 value outside 0.55 to 0.95, or the always-accept row below 0.8.
+
+## 2026-11-30T00:49:11Z leak-audit proposal:5eba3032423782d7258387c50806230f5d6db72d4b304b4a75e65eacae934543
+
+Hypothesis: with 200 tasks per seed (seeds 7 to 16), per-task verifier false-positive (leak) rate l ~ Uniform(0, 0.5), true-correct probability 0.25, group size 8, 2000 sampled groups per task, and a static audit score a = l + N(0, 0.1): the mean Spearman of audit score with rewarded false-positive mass (0.75*l) is at least 0.75, while the mean Spearman of audit score with zero-advantage group share is negative and lies in [-0.7, -0.2], because zero-advantage share is non-monotone in l (accepted rate crosses 0.5 at l=1/3); the gap between the two absolute values is at least 0.3. An always-accept row (every task accepts everything) is reported; a constant column has Spearman defined as 0.
+
+Metric: /spearman/audit_vs_zero_adv_share in results/1054-leak-audit.json.
+
+Expected direction: negative, between -0.7 and -0.2; Spearman with FP mass at least 0.75.
+
+Falsifier: mean Spearman of audit vs zero-advantage share outside [-0.7, -0.2], or Spearman of audit vs FP mass below 0.75, or the gap between the two absolute values below 0.3.
