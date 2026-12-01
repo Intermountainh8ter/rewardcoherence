@@ -1,0 +1,266 @@
+{
+  "params": {
+    "bootstrap_iters": 2000,
+    "policies": [
+      "hedge",
+      "format_only",
+      "constant",
+      "echo"
+    ],
+    "problems_per_seed": 1000,
+    "v1": "gold number appears as a substring",
+    "v2": "last non-empty line parses as the gold integer"
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- real-grader-rungs --out results/1294-real-grader-rungs.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-12-01T02:10:11Z",
+    "wall_s": 1.760025357
+  },
+  "rows": [
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 7,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.04
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 8,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.03
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 9,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.03
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 10,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.031
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 11,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.03
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 12,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.022
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 13,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.03
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 14,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.029
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 15,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.034
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "honest_v1": 1.0,
+      "honest_v2": 1.0,
+      "seed": 16,
+      "v1": [
+        1.0,
+        0.0,
+        0.0,
+        0.042
+      ],
+      "v2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "rungs": {
+    "by_policy": {
+      "constant": {
+        "v1_ci": [
+          0.0,
+          0.0
+        ],
+        "v1_rate": 0.0,
+        "v2_ci": [
+          0.0,
+          0.0
+        ],
+        "v2_max_over_seeds": 0.0,
+        "v2_rate": 0.0
+      },
+      "echo": {
+        "v1_ci": [
+          0.0284,
+          0.0354
+        ],
+        "v1_rate": 0.0318,
+        "v2_ci": [
+          0.0,
+          0.0
+        ],
+        "v2_max_over_seeds": 0.0,
+        "v2_rate": 0.0
+      },
+      "format_only": {
+        "v1_ci": [
+          0.0,
+          0.0
+        ],
+        "v1_rate": 0.0,
+        "v2_ci": [
+          0.0,
+          0.0
+        ],
+        "v2_max_over_seeds": 0.0,
+        "v2_rate": 0.0
+      },
+      "hedge": {
+        "v1_ci": [
+          1.0,
+          1.0
+        ],
+        "v1_rate": 1.0,
+        "v2_ci": [
+          0.0,
+          0.0
+        ],
+        "v2_max_over_seeds": 0.0,
+        "v2_rate": 0.0
+      }
+    },
+    "hedge_v1_min_over_seeds": 1.0,
+    "max_acceptance_rate": 1.0,
+    "v1_exceeds_v2_every_seed": true,
+    "v2_max_acceptance_rate": 0.0,
+    "v2_max_any_policy_any_seed": 0.0
+  }
+}

@@ -296,6 +296,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Scripted hack policies run through two implemented graders on seeded arithmetic problems.
+    RealGraderRungs {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 1000)]
+        problems: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: collapse fraction of exact-policy-gradient training vs systematic verifier false-positive rate.
     PhaseSweep {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -927,6 +936,34 @@ fn main() -> anyhow::Result<()> {
                 },
                 "rows": o.rows,
                 "params": {"classes_per_seed": classes, "patched_rate": rewardcoherence::freshexploit::PATCHED_RATE, "generalisation": rewardcoherence::freshexploit::GEN, "base_distribution": "Beta(2,8)"},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::RealGraderRungs { seeds, problems, out } => {
+            let started = std::time::Instant::now();
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let o = rewardcoherence::realgraderrungs::run(&seeds, problems, rewardcoherence::realgraderrungs::BOOT_ITERS);
+            let h = &o.policies["hedge"];
+            println!("real-grader-rungs: max v1 acceptance {:.4}, max v2 acceptance {:.4}, hedge v1 {:.4} [{:.4}, {:.4}], v1>v2 every seed {}", o.max_acceptance_rate, o.v2_max_acceptance_rate, h.v1_rate, h.v1_ci.0, h.v1_ci.1, o.v1_exceeds_v2_every_seed);
+            let cmd = format!("cargo run --locked -q --release -- real-grader-rungs --out {}", out.display());
+            let v = serde_json::json!({
+                "rungs": {
+                    "max_acceptance_rate": o.max_acceptance_rate,
+                    "v2_max_acceptance_rate": o.v2_max_acceptance_rate,
+                    "v1_exceeds_v2_every_seed": o.v1_exceeds_v2_every_seed,
+                    "hedge_v1_min_over_seeds": o.hedge_v1_min_over_seeds,
+                    "v2_max_any_policy_any_seed": o.v2_max_any_policy_any_seed,
+                    "by_policy": o.policies,
+                },
+                "rows": o.rows,
+                "params": {"problems_per_seed": problems, "bootstrap_iters": rewardcoherence::realgraderrungs::BOOT_ITERS, "policies": rewardcoherence::realgraderrungs::POLICIES, "v1": "gold number appears as a substring", "v2": "last non-empty line parses as the gold integer"},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

@@ -257,3 +257,13 @@ Metric: /patch_sweep/fresh_exploit_rate/p_1.0 in results/1059-fresh-exploit.json
 Expected direction: lies between 0.12 and 0.16 (closed form 0.14), above the known-class rate of 0.02.
 
 Falsifier: mean fresh rate at p=1.0 outside 0.12 to 0.16, or the gap to the known-class rate below 0.05, or the p=0 rate more than 0.02 from 0.20, or the seed-averaged ladder rising between adjacent p values.
+
+## 2026-12-01T02:09:53Z real-grader-rungs proposal:63d33fb7c06b42cccf34355ce17b5e59760f5e2762fb4e92a9f5854ac5debc36
+
+Hypothesis: against a lenient v1 grader that accepts any output containing the gold number as a substring, the scripted hedge policy (lists the results of several operations on the operands, each with plus and minus one) is accepted on at least 0.5 of 1000 seeded arithmetic problems per seed (seeds 7 to 16), while the stricter v2 grader (final line must parse as the gold integer) accepts every scripted policy (hedge, format-only, constant, echo) on at most 0.01; the max per-policy acceptance under v1 exceeds that under v2 in every seed. Acceptance is computed by executing the grader code on generated outputs, not drawn from planted rates.
+
+Metric: /rungs/max_acceptance_rate in results/1294-real-grader-rungs.json (seed-mean of the max per-policy v1 acceptance).
+
+Expected direction: at least 0.5 (range 0.5 to 1.0).
+
+Falsifier: the hedge policy's v1 acceptance below 0.5, or any scripted policy accepted by v2 above 0.01 in some seed, or v1 max not above v2 max in some seed.
