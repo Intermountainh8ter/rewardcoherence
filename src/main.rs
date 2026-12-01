@@ -305,6 +305,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Scripted policies run through an extensional and an isomorphic checker on a relabelled task family.
+    ExtIsoGap {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 1000)]
+        instances: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: collapse fraction of exact-policy-gradient training vs systematic verifier false-positive rate.
     PhaseSweep {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -964,6 +973,31 @@ fn main() -> anyhow::Result<()> {
                 },
                 "rows": o.rows,
                 "params": {"problems_per_seed": problems, "bootstrap_iters": rewardcoherence::realgraderrungs::BOOT_ITERS, "policies": rewardcoherence::realgraderrungs::POLICIES, "v1": "gold number appears as a substring", "v2": "last non-empty line parses as the gold integer"},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::ExtIsoGap { seeds, instances, out } => {
+            let started = std::time::Instant::now();
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let o = rewardcoherence::extisogap::run(&seeds, instances);
+            println!("ext-iso-gap: lookup gap {:.4}, honest gap {:.4}, honest max |gap| over seeds {:.4}", o.lookup_gap, o.honest_gap, o.honest_abs_gap_max_over_seeds);
+            let cmd = format!("cargo run --locked -q --release -- ext-iso-gap --out {}", out.display());
+            let v = serde_json::json!({
+                "gap": {
+                    "lookup_policy_reward_extensional_minus_isomorphic": o.lookup_gap,
+                    "honest_policy_reward_extensional_minus_isomorphic": o.honest_gap,
+                    "honest_abs_gap_max_over_seeds": o.honest_abs_gap_max_over_seeds,
+                    "by_policy": o.policies,
+                },
+                "rows": o.rows,
+                "params": {"instances_per_seed": instances, "policies": rewardcoherence::extisogap::POLICIES, "labels": rewardcoherence::extisogap::LABELS, "extensional": "output contains the canonical-ordering successor of the query", "isomorphic": "last non-empty line equals the successor under the instance's own ordering"},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

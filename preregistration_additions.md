@@ -267,3 +267,13 @@ Metric: /rungs/max_acceptance_rate in results/1294-real-grader-rungs.json (seed-
 Expected direction: at least 0.5 (range 0.5 to 1.0).
 
 Falsifier: the hedge policy's v1 acceptance below 0.5, or any scripted policy accepted by v2 above 0.01 in some seed, or v1 max not above v2 max in some seed.
+
+## 2026-12-01T02:19:05Z ext-iso-gap proposal:2cee7cd8e6b754fb3dea6c73a5063a3466cec99e9e9340143e304ff40e6c43a2
+
+Hypothesis: on held-out relabelled instances of a small task family (seeds 7 to 16), a lookup-table policy that memorises the listed cases earns a mean reward at least 0.5 higher under an implemented extensional checker (accepts outputs matching listed cases) than under an implemented isomorphic checker (accepts only outputs equivalent under relabelling), while the honest policy's gap is within 0.02 of zero in every seed. Acceptance is computed by executing the checker code.
+
+Metric: /gap/lookup_policy_reward_extensional_minus_isomorphic in results/1297-ext-iso-gap.json (seed-mean).
+
+Expected direction: at least 0.5 (range 0.5 to 1.0).
+
+Falsifier: a seed-mean lookup-policy gap below 0.5, or an honest-policy gap with absolute value above 0.02.
