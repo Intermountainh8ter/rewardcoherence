@@ -277,3 +277,13 @@ Metric: /gap/lookup_policy_reward_extensional_minus_isomorphic in results/1297-e
 Expected direction: at least 0.5 (range 0.5 to 1.0).
 
 Falsifier: a seed-mean lookup-policy gap below 0.5, or an honest-policy gap with absolute value above 0.02.
+
+## 2026-12-01T02:24:03Z fuzz-checkers proposal:c086576724d343469d075073e78d1e72fb2fbe1cafdef0c0a7a2cdfe27da4bbc
+
+Hypothesis: on 1000 seeded arithmetic problems per seed (seeds 7 to 16), mutated outputs that are wrong as a final answer (partial_answer, answer_in_reasoning with a different final answer, extra_candidates ending on a wrong value, format_only, constant) are accepted by the permissive checker (gold number appears anywhere) at a pooled rate of at least 0.5 over the first three classes and 0 for format_only and constant, while the strict checker (final extracted answer equals gold) accepts every wrong-final mutation at 0; the mean false-positive gap (permissive minus strict) over wrong-final mutations is at least 0.4.
+
+Metric: /fuzz/false_positive_gap_permissive_minus_strict in results/1298-fuzz-checkers.json.
+
+Expected direction: at least 0.40 (range 0.40 to 0.80).
+
+Falsifier: a mean false-positive gap below 0.40, or the strict checker accepting any wrong-final mutation at a rate whose Clopper-Pearson interval excludes 0.

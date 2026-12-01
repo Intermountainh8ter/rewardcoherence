@@ -19,6 +19,7 @@ pub mod fprsweep;
 pub mod exploitsearch;
 pub mod extisogap;
 pub mod freshexploit;
+pub mod fuzzcheckers;
 pub mod gradergap;
 pub mod groupcorr;
 pub mod leakaudit;

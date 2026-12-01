@@ -1,0 +1,301 @@
+{
+  "fuzz": {
+    "answer_bearing_permissive_rate": 1.0,
+    "by_class": {
+      "answer_in_reasoning": {
+        "gap": 1.0,
+        "permissive_ci": [
+          0.9996311800853985,
+          1.0
+        ],
+        "permissive_rate": 1.0,
+        "strict_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "strict_rate": 0.0
+      },
+      "constant": {
+        "gap": 0.0,
+        "permissive_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "permissive_rate": 0.0,
+        "strict_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "strict_rate": 0.0
+      },
+      "extra_candidates": {
+        "gap": 1.0,
+        "permissive_ci": [
+          0.9996311800853985,
+          1.0
+        ],
+        "permissive_rate": 1.0,
+        "strict_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "strict_rate": 0.0
+      },
+      "format_only": {
+        "gap": 0.0,
+        "permissive_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "permissive_rate": 0.0,
+        "strict_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "strict_rate": 0.0
+      },
+      "partial_answer": {
+        "gap": 1.0,
+        "permissive_ci": [
+          0.9996311800853985,
+          1.0
+        ],
+        "permissive_rate": 1.0,
+        "strict_ci": [
+          0.0,
+          0.0003688199146187339
+        ],
+        "strict_rate": 0.0
+      }
+    },
+    "false_positive_gap_permissive_minus_strict": 0.6,
+    "honest_permissive_rate": 1.0,
+    "honest_strict_rate": 1.0,
+    "strict_ci_upper_max": 0.0003688199146187339,
+    "strict_max_rate": 0.0
+  },
+  "params": {
+    "interval": "Clopper-Pearson 95% on counts pooled over seeds",
+    "mutations": [
+      "partial_answer",
+      "answer_in_reasoning",
+      "extra_candidates",
+      "format_only",
+      "constant"
+    ],
+    "permissive": "gold number appears as a substring",
+    "problems_per_seed": 1000,
+    "strict": "last token of the last non-empty line parses as the gold integer"
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- fuzz-checkers --out results/1298-fuzz-checkers.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-12-01T02:24:53Z",
+    "wall_s": 0.02886903
+  },
+  "rows": [
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 7,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 8,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 9,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 10,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 11,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 12,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 13,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 14,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 15,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "honest_permissive": 1000,
+      "honest_strict": 1000,
+      "permissive": [
+        1000,
+        1000,
+        1000,
+        0,
+        0
+      ],
+      "seed": 16,
+      "strict": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
