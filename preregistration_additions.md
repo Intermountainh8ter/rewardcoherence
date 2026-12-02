@@ -307,3 +307,13 @@ Metric: /collapse/identical_advantage_fraction_summed in results/1553-adv-collap
 Expected direction: at least 0.01 (range 0.01 to 0.5) and above the per-component share by at least 0.01.
 
 Falsifier: a summed-reward pair share of 0, a per-component pair share greater than or equal to the summed share, or a mismatch between the reported shares and the direct exhaustive count.
+
+## 2026-12-02T10:20:23Z rank-flip proposal:39a5c626e1ee9764c6013bb4f4c4ba01d76789160a6e4d041eb682f31b180d09
+
+Hypothesis: over all 165 groups of 8 rollouts drawn from the four binary (format, correct) reward vectors, no rollout pair inside a group is ordered oppositely by summed-reward and per-component normalisation (opposite-order count is 0, because both weights are positive), while the share of within-group rollout pairs tied under summed reward but strictly ordered under per-component normalisation is at least 0.01; a by-type count matches a direct pairwise exhaustive count. This differs from adv-collapse, which compared sorted advantage vectors across groups, not pair order within a group. The run is deterministic enumeration (seed 7 recorded only).
+
+Metric: /rank_flip/tie_broken_pair_share in results/1564-rank-flip.json.
+
+Expected direction: at least 0.01 (range 0.01 to 0.5) and opposite_order_pairs equal to 0.
+
+Falsifier: a nonzero opposite-order pair count, a tie-broken pair share below 0.01, or a mismatch with the direct exhaustive count.

@@ -1,0 +1,33 @@
+{
+  "params": {
+    "deterministic": true,
+    "group_size": 8,
+    "reward_vectors": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ]
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- rank-flip --seeds 7 --group-size 8 --out results/1564-rank-flip.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T10:21:12Z",
+    "wall_s": 0.000424762
+  },
+  "rank_flip": {
+    "direct_count_matches": true,
+    "group_size": 8,
+    "groups": 165,
+    "groups_with_tie_broken": 56,
+    "opposite_order_pairs": 0,
+    "opposite_order_share": 0.0,
+    "tie_broken_pair_share": 0.0632034632034632,
+    "tie_broken_pairs": 292,
+    "within_group_pairs": 4620
+  }
+}

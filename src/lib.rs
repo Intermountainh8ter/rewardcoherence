@@ -30,6 +30,7 @@ pub mod partialtau;
 pub mod phasesweep;
 pub mod patchsim;
 pub mod randomreward;
+pub mod rankflip;
 pub mod realgraderrungs;
 pub mod residualhack;
 pub mod sharedpattern;
