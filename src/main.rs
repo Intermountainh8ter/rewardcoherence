@@ -276,6 +276,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free enumeration: identical-advantage group pairs under summed vs per-component normalisation.
+    AdvCollapse {
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 8)]
+        group_size: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: tau-b between temperature arms with planted temperature-dependent score noise.
     TempLadder {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -1111,6 +1120,27 @@ fn main() -> anyhow::Result<()> {
                     "share_rho0_f010_g8": c0.zero_advantage_share,
                 },
                 "params": {"groups": groups, "p_correct": rewardcoherence::zeroadvcorr::P_CORRECT},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::AdvCollapse { seeds, group_size, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::advcollapse::run(group_size);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- adv-collapse --seeds {seeds_s} --group-size {group_size} --out {}", out.display());
+            println!("adv-collapse: identical-advantage pair share summed {:.4}, per-component {:.4}, gap {:.4}, direct count matches {}", l.identical_advantage_fraction_summed, l.identical_advantage_fraction_per_component, l.fraction_gap, l.direct_count_matches);
+            let v = serde_json::json!({
+                "collapse": l,
+                "params": {"group_size": group_size, "reward_vectors": ["00", "01", "10", "11"], "deterministic": true},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

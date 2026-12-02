@@ -1,0 +1,33 @@
+{
+  "collapse": {
+    "direct_count_matches": true,
+    "fraction_gap": 0.03074648928307465,
+    "group_size": 8,
+    "groups": 165,
+    "identical_advantage_fraction_per_component": 0.011086474501108648,
+    "identical_advantage_fraction_summed": 0.041832963784183295,
+    "identical_pairs_per_component": 150,
+    "identical_pairs_summed": 566,
+    "pairs": 13530
+  },
+  "params": {
+    "deterministic": true,
+    "group_size": 8,
+    "reward_vectors": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ]
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- adv-collapse --seeds 7 --group-size 8 --out results/1553-adv-collapse.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T09:28:36Z",
+    "wall_s": 0.000554746
+  }
+}

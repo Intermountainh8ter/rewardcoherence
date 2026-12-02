@@ -297,3 +297,13 @@ Metric: /temp_ladder/mean_tau_03_vs_10 in results/1511-temp-ladder.json.
 Expected direction: about 0.69 (range 0.64 to 0.74).
 
 Falsifier: mean tau-b at 0.3 vs 1.0 deviates from the closed form by more than 0.02, the ladder is not nonincreasing, or the shuffled floor mean absolute tau-b is 0.05 or more.
+
+## 2026-12-02T09:27:59Z adv-collapse proposal:f07e1ce4eb7b401be80e5f4e4ebf8d0920ed01e5915c74b4db1c08e61d14c15a
+
+Hypothesis: over all 165 groups of 8 rollouts drawn from the four binary (format, correct) reward vectors, the share of distinct-group pairs with identical sorted advantage vectors is strictly greater than 0 under summed-reward group normalisation (because (1,0) and (0,1) rollouts are interchangeable), and smaller under per-component normalisation followed by summing, by at least 0.01; both shares match a direct pairwise exhaustive count exactly. The run is deterministic enumeration (seed 7 recorded only).
+
+Metric: /collapse/identical_advantage_fraction_summed in results/1553-adv-collapse.json.
+
+Expected direction: at least 0.01 (range 0.01 to 0.5) and above the per-component share by at least 0.01.
+
+Falsifier: a summed-reward pair share of 0, a per-component pair share greater than or equal to the summed share, or a mismatch between the reported shares and the direct exhaustive count.
