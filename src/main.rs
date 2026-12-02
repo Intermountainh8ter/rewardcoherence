@@ -276,6 +276,15 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Model-free toy: tau-b between temperature arms with planted temperature-dependent score noise.
+    TempLadder {
+        #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 400)]
+        items: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Model-free toy: does a static leakiness audit that ranks false-positive mass also rank zero-advantage group share?
     LeakAudit {
         #[arg(long, value_delimiter = ',', default_value = "7,8,9,10,11,12,13,14,15,16")]
@@ -1102,6 +1111,27 @@ fn main() -> anyhow::Result<()> {
                     "share_rho0_f010_g8": c0.zero_advantage_share,
                 },
                 "params": {"groups": groups, "p_correct": rewardcoherence::zeroadvcorr::P_CORRECT},
+                "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
+            });
+            write(&out, &v)?;
+        }
+        Cmd::TempLadder { seeds, items, out } => {
+            let started = std::time::Instant::now();
+            let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let l = rewardcoherence::templadder::run(&seeds, items);
+            let secs = started_at as i64;
+            let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+            let z = days + 719468; let era = z.div_euclid(146097); let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153; let d = doy - (153 * mp + 2) / 5 + 1; let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            let iso = format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60);
+            let seeds_s = seeds.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(",");
+            let cmd = format!("cargo run --locked -q --release -- temp-ladder --seeds {seeds_s} --items {items} --out {}", out.display());
+            println!("temp-ladder: tau 0.3 vs 1.0 {:.4} (closed form {:.4}), nonincreasing {}, max shuffled floor {:.4}", l.mean_tau_03_vs_10, l.closed_form_03_vs_10, l.nonincreasing, l.max_abs_shuffled_floor_tau);
+            let v = serde_json::json!({
+                "temp_ladder": l,
+                "params": {"items": items, "noise_per_temperature": rewardcoherence::templadder::NOISE_PER_T, "temperatures": rewardcoherence::templadder::TEMPS},
                 "provenance": {"started_at": iso, "seeds": seeds, "command": cmd, "hardware": "cpu", "wall_s": started.elapsed().as_secs_f64(), "data_sources": []},
             });
             write(&out, &v)?;

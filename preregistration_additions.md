@@ -287,3 +287,13 @@ Metric: /fuzz/false_positive_gap_permissive_minus_strict in results/1298-fuzz-ch
 Expected direction: at least 0.40 (range 0.40 to 0.80).
 
 Falsifier: a mean false-positive gap below 0.40, or the strict checker accepting any wrong-final mutation at a rate whose Clopper-Pearson interval excludes 0.
+
+## 2026-12-02T05:29:00Z temp-ladder proposal:a8757d8ae015a214e6dc72222fab8dd68334431c45ebab8fd8af9e687948e0dc
+
+Hypothesis: with reward-model score noise sd planted as 0.5 times temperature (400 items, seeds 7 to 16, temperatures 0.3, 0.5, 0.7, 1.0, 1.2, 1.5, latent quality standard normal), the mean tau-b between the T=0.3 and T=1.0 score arms is within 0.02 of the closed form (2/pi)*asin(rho) with rho = 1/sqrt((1+0.15^2)(1+0.5^2)), the tau ladder against T=0.3 is nonincreasing in temperature, and the shuffled-order floor has mean absolute tau-b below 0.05.
+
+Metric: /temp_ladder/mean_tau_03_vs_10 in results/1511-temp-ladder.json.
+
+Expected direction: about 0.69 (range 0.64 to 0.74).
+
+Falsifier: mean tau-b at 0.3 vs 1.0 deviates from the closed form by more than 0.02, the ladder is not nonincreasing, or the shuffled floor mean absolute tau-b is 0.05 or more.

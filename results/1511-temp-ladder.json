@@ -1,0 +1,84 @@
+{
+  "params": {
+    "items": 400,
+    "noise_per_temperature": 0.5,
+    "temperatures": [
+      0.3,
+      0.5,
+      0.7,
+      1.0,
+      1.2,
+      1.5
+    ]
+  },
+  "provenance": {
+    "command": "cargo run --locked -q --release -- temp-ladder --seeds 7,8,9,10,11,12,13,14,15,16 --items 400 --out results/1511-temp-ladder.json",
+    "data_sources": [],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "started_at": "2026-12-02T05:29:21Z",
+    "wall_s": 0.067250587
+  },
+  "temp_ladder": {
+    "abs_deviation_03_vs_10": 0.009933772007291064,
+    "closed_form_03_vs_10": 0.6910436716017315,
+    "max_abs_shuffled_floor_tau": 0.033085213032581454,
+    "mean_tau_03_vs_10": 0.7009774436090226,
+    "nonincreasing": true,
+    "rungs": [
+      {
+        "closed_form": 0.866200547149925,
+        "mean_abs_shuffled_floor_tau": 0.026325814536340853,
+        "mean_shuffled_floor_tau": 0.005914786967418545,
+        "mean_tau_vs_03": 1.0,
+        "temperature": 0.3
+      },
+      {
+        "closed_form": 0.8179925821243929,
+        "mean_abs_shuffled_floor_tau": 0.030506265664160405,
+        "mean_shuffled_floor_tau": 0.018872180451127818,
+        "mean_tau_vs_03": 0.8215238095238094,
+        "temperature": 0.5
+      },
+      {
+        "closed_form": 0.7663744640438628,
+        "mean_abs_shuffled_floor_tau": 0.021769423558897237,
+        "mean_shuffled_floor_tau": -0.007258145363408521,
+        "mean_tau_vs_03": 0.7724736842105263,
+        "temperature": 0.7
+      },
+      {
+        "closed_form": 0.6910436716017315,
+        "mean_abs_shuffled_floor_tau": 0.0241203007518797,
+        "mean_shuffled_floor_tau": -0.00670175438596491,
+        "mean_tau_vs_03": 0.7009774436090226,
+        "temperature": 1.0
+      },
+      {
+        "closed_form": 0.6443937871299683,
+        "mean_abs_shuffled_floor_tau": 0.020621553884711784,
+        "mean_shuffled_floor_tau": 0.008055137844611529,
+        "mean_tau_vs_03": 0.6425388471177944,
+        "temperature": 1.2
+      },
+      {
+        "closed_form": 0.5810336116139215,
+        "mean_abs_shuffled_floor_tau": 0.033085213032581454,
+        "mean_shuffled_floor_tau": -0.01672932330827068,
+        "mean_tau_vs_03": 0.5864837092731829,
+        "temperature": 1.5
+      }
+    ]
+  }
+}

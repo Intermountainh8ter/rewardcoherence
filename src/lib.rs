@@ -38,6 +38,7 @@ pub mod strictnessladder;
 pub mod strictnesstrain;
 pub mod verifierpair;
 pub mod zeroadv;
+pub mod templadder;
 pub mod zeroadvcorr;
 
 use rand::SeedableRng;
